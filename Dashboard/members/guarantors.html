@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SACCOPay | Guarantorship & Social Credit</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+    <style>
+        /* MASTER CSS: Light Green Glassmorphic Theme */
+        :root {
+            --app-bg: #e8eee9;
+            --glass-bg: rgba(255, 255, 255, 0.65);
+            --glass-border: rgba(255, 255, 255, 0.9);
+            --glass-shadow: 0 8px 32px rgba(0, 150, 60, 0.05);
+            
+            --primary-green: #00b347; 
+            --primary-hover: #00993d;
+            --accent-green: #d1f2dd;
+            
+            --text-dark: #142e1d;
+            --text-muted: #5c7a67;
+            --text-light: #ffffff;
+            
+            --sidebar-width: 260px;
+        }
+
+        body {
+            background-color: var(--app-bg);
+            color: var(--text-dark);
+            font-family: 'Outfit', sans-serif;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 30%, rgba(0, 179, 71, 0.03) 0%, transparent 40%),
+                radial-gradient(circle at 90% 70%, rgba(0, 179, 71, 0.03) 0%, transparent 40%);
+            background-attachment: fixed;
+        }
+
+        /* UI Components */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: var(--glass-shadow);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(0, 150, 60, 0.08);
+        }
+
+        .text-primary-theme { color: var(--primary-green) !important; }
+        .bg-primary-theme { background-color: var(--primary-green) !important; color: white; }
+        
+        .btn-theme {
+            background-color: var(--primary-green);
+            color: white;
+            border-radius: 12px;
+            font-weight: 500;
+            padding: 10px 24px;
+            border: none;
+            transition: all 0.3s ease;
+        }
+        .btn-theme:hover { background-color: var(--primary-hover); color: white; transform: translateY(-1px); }
+        
+        .btn-glass {
+            background: rgba(255, 255, 255, 0.8);
+            color: var(--text-dark);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            font-weight: 500;
+            padding: 10px 24px;
+            transition: all 0.3s ease;
+        }
+        .btn-glass:hover { background: white; color: var(--primary-green); border-color: var(--primary-green); }
+
+        .icon-box {
+            width: 48px; height: 48px;
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem;
+        }
+        .icon-box.green { background: var(--accent-green); color: var(--primary-green); }
+
+        /* Layout */
+        #sidebar {
+            width: var(--sidebar-width);
+            position: fixed; top: 0; left: 0; height: 100vh;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--glass-border);
+            z-index: 1000;
+            padding: 20px;
+        }
+        
+        #main-content {
+            margin-left: var(--sidebar-width);
+            padding: 30px;
+            min-height: 100vh;
+        }
+
+        .nav-link-sb {
+            color: var(--text-muted);
+            border-radius: 12px;
+            margin-bottom: 8px;
+            padding: 12px 16px;
+            font-weight: 500;
+            transition: all 0.2s;
+            display: block;
+            text-decoration: none;
+        }
+        .nav-link-sb:hover, .nav-link-sb.active {
+            background: var(--accent-green);
+            color: var(--primary-green);
+        }
+
+        /* Progress Bars */
+        .progress-theme { height: 10px; background: rgba(0,0,0,0.05); border-radius: 10px; overflow: hidden; }
+        .progress-bar-theme { background: var(--primary-green); border-radius: 10px; }
+
+        /* Form Controls */
+        .form-control, .form-select {
+            background: rgba(255,255,255,0.7); border: 1px solid rgba(0,0,0,0.1); border-radius: 12px; padding: 12px 16px;
+        }
+        .form-control:focus, .form-select:focus {
+            background: #fff; border-color: var(--primary-green); box-shadow: 0 0 0 0.25rem rgba(0, 179, 71, 0.1);
+        }
+
+        /* Modals Glass effect */
+        .modal-content {
+            background: rgba(245, 248, 246, 0.95); backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border); border-radius: 24px;
+        }
+
+        /* Score Gauge Specific */
+        .score-gauge {
+            width: 140px; height: 140px; border-radius: 50%;
+            background: conic-gradient(var(--primary-green) 0% 85%, #e0e0e0 85% 100%);
+            display: flex; align-items: center; justify-content: center; position: relative;
+        }
+        .score-gauge-inner {
+            width: 120px; height: 120px; border-radius: 50%; background: white;
+            display: flex; align-items: center; justify-content: center; flex-direction: column;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(0, 179, 71, 0.2); border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <nav id="sidebar" class="d-none d-lg-block shadow-sm">
+        <a href="#" class="d-flex align-items-center mb-5 text-decoration-none" style="color: var(--text-dark);">
+            <i class="bi bi-wallet2 fs-3 text-primary-theme me-2"></i>
+            <span class="fs-4 fw-bold">SACCO<span class="text-primary-theme">Pay</span></span>
+        </a>
+        <h6 class="text-uppercase text-muted fw-bold mb-3" style="font-size: 0.75rem; letter-spacing: 1px;">Member Dashboard</h6>
+        <div class="nav flex-column">
+            <a class="nav-link-sb" href="#" data-bs-toggle="modal" data-bs-target="#actionSuccessModal" onclick="setSuccessMsg('Navigating to BOSA...')"><i class="bi bi-piggy-bank me-2"></i> BOSA & Shares</a>
+            <a class="nav-link-sb" href="#" data-bs-toggle="modal" data-bs-target="#actionSuccessModal" onclick="setSuccessMsg('Navigating to Loan Engine...')"><i class="bi bi-cash-stack me-2"></i> Loan Engine</a>
+            <a class="nav-link-sb active" href="#"><i class="bi bi-shield-lock me-2"></i> Guarantorship</a>
+            <a class="nav-link-sb" href="#" data-bs-toggle="modal" data-bs-target="#actionSuccessModal" onclick="setSuccessMsg('Navigating to Dividend Tracker...')"><i class="bi bi-graph-up-arrow me-2"></i> Dividend Tracker</a>
+        </div>
+    </nav>
+
+    <main id="main-content">
+        <header class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="fw-bold mb-0">Guarantorship & Social Credit</h3>
+                <p class="text-muted mb-0">Manage your loan security, track risks, and view your SACCO trust score.</p>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-glass icon-box rounded-circle p-0" style="width: 40px; height: 40px;" data-bs-toggle="modal" data-bs-target="#notificationModal">
+                    <i class="bi bi-bell-fill text-warning fs-5"></i>
+                    <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle"></span>
+                </button>
+                <div class="glass-card px-3 py-2 d-flex align-items-center gap-2" style="border-radius: 50px; cursor: pointer;" data-bs-toggle="modal" data-bs-target="#profileModal">
+                    <img src="https://ui-avatars.com/api/?name=Member+User&background=00b347&color=fff" class="rounded-circle" width="32">
+                    <span class="fw-medium" style="font-size: 0.9rem;">Member Account</span>
+                    <i class="bi bi-chevron-down ms-1" style="font-size: 0.8rem;"></i>
+                </div>
+            </div>
+        </header>
+
+        <div class="alert alert-danger border-0 glass-card d-flex align-items-start gap-3 mb-4 py-3 shadow-sm" role="alert" style="background: rgba(220, 53, 69, 0.05); border-left: 4px solid #dc3545 !important;">
+            <i class="bi bi-exclamation-triangle-fill text-danger fs-3 mt-1"></i>
+            <div class="flex-grow-1">
+                <h6 class="fw-bold text-danger mb-1">Defaulter Warning: Peter Ochieng</h6>
+                <p class="mb-1 small text-dark">A member you guaranteed is <strong>45 days in arrears</strong> on their Development Loan. If they do not clear the balance of KES 14,500 by the 5th of next month, the SACCO will initiate deposit attachment procedures across all guarantors.</p>
+            </div>
+            <button class="btn btn-sm btn-outline-danger px-3 rounded-pill" data-bs-toggle="modal" data-bs-target="#interventionModal">Take Action</button>
+        </div>
+
+        <div class="row g-4 mb-4">
+            
+            <div class="col-lg-6">
+                <div class="glass-card p-4 h-100 position-relative overflow-hidden">
+                    <div style="position: absolute; top: -50px; right: -50px; width: 150px; height: 150px; background: var(--accent-green); border-radius: 50%; opacity: 0.5; filter: blur(30px);"></div>
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <span class="text-muted fw-bold text-uppercase small"><i class="bi bi-lock-fill me-1"></i> Deposit Exposure Tracker</span>
+                        <button class="btn btn-sm btn-glass text-primary-theme" data-bs-toggle="modal" data-bs-target="#exposureModal">Detailed Breakdown</button>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between align-items-end mb-2">
+                        <div>
+                            <h2 class="fw-bold mb-0 text-danger">KES 180,000</h2>
+                            <p class="text-muted small mb-0">Total Deposits Committed</p>
+                        </div>
+                        <div class="text-end">
+                            <h4 class="fw-bold mb-0 text-success">KES 270,200</h4>
+                            <p class="text-muted small mb-0">Free & Uncommitted Deposits</p>
+                        </div>
+                    </div>
+
+                    <div class="progress mt-3" style="height: 12px; background: rgba(0, 179, 71, 0.15); border-radius: 12px;">
+                        <div class="progress-bar bg-danger progress-bar-striped progress-bar-animated" role="progressbar" style="width: 40%" data-bs-toggle="tooltip" title="40% Committed to Guarantorships"></div>
+                        <div class="progress-bar bg-success" role="progressbar" style="width: 60%" data-bs-toggle="tooltip" title="60% Free for your own loans"></div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between text-muted small mt-2">
+                        <span>Guaranteed 3 Active Loans</span>
+                        <span>Total BOSA: KES 450,200</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="glass-card p-4 h-100 d-flex align-items-center">
+                    <div class="row w-100 align-items-center">
+                        <div class="col-md-4 text-center">
+                            <div class="score-gauge mx-auto">
+                                <div class="score-gauge-inner">
+                                    <h2 class="fw-bold text-dark mb-0" style="font-size: 2.2rem;">850</h2>
+                                    <span class="text-success small fw-bold">Excellent</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-8 ps-md-4 mt-3 mt-md-0">
+                            <h5 class="fw-bold mb-1">Internal Trust Score</h5>
+                            <p class="text-muted small mb-3">Based on your savings consistency, repayment history, and the performance of people you guarantee.</p>
+                            
+                            <div class="d-flex justify-content-between mb-2 small border-bottom pb-1">
+                                <span class="text-muted">Own Repayment History</span>
+                                <span class="text-success fw-bold">100% On-time</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2 small border-bottom pb-1">
+                                <span class="text-muted">Guarantor Portfolio Health</span>
+                                <span class="text-warning fw-bold">1 Alert Active</span>
+                            </div>
+                            <button class="btn btn-sm btn-outline-dark mt-2 w-100" data-bs-toggle="modal" data-bs-target="#scoreModal">How to improve your score</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="row g-4 mb-4">
+            
+            <div class="col-lg-7">
+                <div class="glass-card p-4 h-100 border-primary" style="border-width: 2px;">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="fw-bold mb-0">Pending Guarantor Requests</h5>
+                        <span class="badge bg-primary rounded-pill">1 New Request</span>
+                    </div>
+                    
+                    <p class="text-muted small mb-3">Members are requesting you to secure their loans. Review their details carefully before accepting liability.</p>
+
+                    <div class="p-3 bg-white rounded-3 shadow-sm border mb-3">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <img src="https://ui-avatars.com/api/?name=David+M.&background=e8eee9&color=00b347" class="rounded-circle" width="48">
+                                <div>
+                                    <h6 class="fw-bold mb-0">David Mutiso</h6>
+                                    <small class="text-muted">Member No: 09211 • Joined 2021</small>
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <span class="badge bg-light text-dark border mb-1">Asset Finance Loan</span><br>
+                                <small class="text-muted">Requests: <strong class="text-dark">KES 100,000</strong> cover</small>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex gap-2 mb-3">
+                            <span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-shield-check me-1"></i>Good SACCO Standing</span>
+                            <span class="badge bg-light text-muted border"><i class="bi bi-clock me-1"></i>Requested 2 hrs ago</span>
+                        </div>
+                        
+                        <div class="d-flex gap-2 border-top pt-3">
+                            <button class="btn btn-outline-danger flex-grow-1" data-bs-toggle="modal" data-bs-target="#rejectModal">Reject Request</button>
+                            <button class="btn btn-theme flex-grow-1" data-bs-toggle="modal" data-bs-target="#acceptModal">Review & Accept</button>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-link text-muted p-0 text-decoration-none fw-bold small w-100 text-center mt-2" data-bs-toggle="modal" data-bs-target="#vouchingHistoryModal">View Guarantor History (12)</button>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="glass-card p-4 h-100 d-flex flex-column">
+                    <h5 class="fw-bold mb-4">My Loan Security</h5>
+                    <p class="text-muted small mb-3">Overview of members currently guaranteeing your active loans.</p>
+                    
+                    <div class="p-3 rounded-3 border mb-3 flex-grow-1" style="background: rgba(0, 179, 71, 0.03);">
+                        <h6 class="fw-bold mb-2 text-dark">Development Loan <span class="text-muted fw-normal">(KES 620,400 Bal)</span></h6>
+                        
+                        <div class="d-flex justify-content-between align-items-center mb-2 p-2 bg-white rounded-2 shadow-sm">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-person-check-fill text-primary-theme"></i>
+                                <small class="fw-medium">Sarah Omondi</small>
+                            </div>
+                            <small class="text-muted">Covering KES 250,000</small>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center mb-2 p-2 bg-white rounded-2 shadow-sm">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-person-check-fill text-primary-theme"></i>
+                                <small class="fw-medium">James Njoroge</small>
+                            </div>
+                            <small class="text-muted">Covering KES 250,000</small>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center p-2 bg-white rounded-2 shadow-sm">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-person-check-fill text-primary-theme"></i>
+                                <small class="fw-medium">Ann Wanjiku</small>
+                            </div>
+                            <small class="text-muted">Covering KES 120,400</small>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-glass w-100" data-bs-toggle="modal" data-bs-target="#actionSuccessModal" onclick="setSuccessMsg('Navigating to loan replacement portal...')">Request Guarantor Replacement</button>
+                </div>
+            </div>
+        </div>
+
+        <h5 class="fw-bold mb-3 mt-5">People I'm Guaranteeing (My Liabilities)</h5>
+        <div class="glass-card p-4 mb-5">
+            <div class="table-responsive">
+                <table class="table table-borderless align-middle table-hover mb-0">
+                    <thead class="text-muted border-bottom small">
+                        <tr>
+                            <th>Member Details</th>
+                            <th>Loan Type</th>
+                            <th>My Committed Amount</th>
+                            <th>Loan Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="icon-box bg-light" style="width:36px; height:36px; font-size:1rem;"><i class="bi bi-person"></i></div>
+                                    <div><h6 class="mb-0 fw-bold">Jane Kamau</h6><small class="text-muted">08211</small></div>
+                                </div>
+                            </td>
+                            <td class="text-muted small">Normal Development</td>
+                            <td class="fw-bold text-dark">KES 100,000</td>
+                            <td><span class="badge bg-success-subtle text-success px-3">Performing</span></td>
+                            <td class="text-end">
+                                <button class="btn btn-sm btn-outline-dark px-3 rounded-pill" data-bs-toggle="modal" data-bs-target="#replaceMeModal">Discharge Request</button>
+                            </td>
+                        </tr>
+                        <tr style="background: rgba(220, 53, 69, 0.05);">
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="icon-box text-danger bg-white shadow-sm" style="width:36px; height:36px; font-size:1rem;"><i class="bi bi-person-exclamation"></i></div>
+                                    <div><h6 class="mb-0 fw-bold text-danger">Peter Ochieng</h6><small class="text-danger opacity-75">01992</small></div>
+                                </div>
+                            </td>
+                            <td class="text-danger small">Emergency Loan</td>
+                            <td class="fw-bold text-danger">KES 80,000</td>
+                            <td><span class="badge bg-danger text-white px-3">In Arrears (45 Days)</span></td>
+                            <td class="text-end">
+                                <button class="btn btn-sm btn-danger px-3 rounded-pill" data-bs-toggle="modal" data-bs-target="#interventionModal">Intervene</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <div class="modal fade" id="acceptModal" tabindex="-1" data-bs-backdrop="static">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-primary-theme"><i class="bi bi-shield-lock-fill me-2"></i>Digital Guarantor Acceptance</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <p class="text-dark small mb-4">You are about to accept financial liability for <strong>David Mutiso (09211)</strong>. Please read the terms carefully.</p>
+                    
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-4">
+                            <div class="p-3 bg-light rounded-3 border h-100">
+                                <small class="text-muted d-block">Requested Cover</small>
+                                <h4 class="fw-bold text-danger mb-0">KES 100,000</h4>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-3 bg-light rounded-3 border h-100">
+                                <small class="text-muted d-block">Your Free Deposits</small>
+                                <h4 class="fw-bold text-success mb-0">KES 270,200</h4>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-3 bg-light rounded-3 border h-100">
+                                <small class="text-muted d-block">Resulting Free Deposits</small>
+                                <h4 class="fw-bold text-dark mb-0">KES 170,200</h4>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="border p-3 rounded-3 bg-white mb-4" style="height: 120px; overflow-y: scroll; font-size: 0.8rem; color: #666;">
+                        <strong>DECLARATION OF LIABILITY:</strong><br>
+                        I hereby declare that I have agreed to guarantee the loan applied by the above-named member. I understand that I am jointly and severally liable for the repayment of the loan and accrued interest. In the event of default by the principal borrower, I authorize the SACCO to offset the outstanding balance against my BOSA deposits and/or attach my salary without further reference to me. I understand this will lock my deposits up to the guaranteed amount until the loan is sufficiently reduced.
+                    </div>
+
+                    <form onsubmit="event.preventDefault(); showSuccessAndClose('acceptModal', 'You have successfully guaranteed David Mutiso. Your deposits are now updated.');">
+                        <div class="form-check mb-4">
+                            <input class="form-check-input border-primary" type="checkbox" id="liabilityCheck" required>
+                            <label class="form-check-label small fw-bold text-dark" for="liabilityCheck">
+                                I confirm that I understand the financial risks and accept liability.
+                            </label>
+                        </div>
+                        
+                        <div class="bg-light p-3 rounded-3 border mb-4">
+                            <label class="fw-medium mb-2 small">Enter SACCO PIN to Sign Electronically</label>
+                            <input type="password" class="form-control text-center letter-spacing-2 fw-bold" placeholder="****" maxlength="4" required>
+                        </div>
+
+                        <div class="d-flex gap-2 justify-content-end">
+                            <button type="button" class="btn btn-glass" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-theme px-5"><i class="bi bi-pen-fill me-2"></i>Sign & Accept</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="rejectModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content p-4">
+                <h5 class="fw-bold mb-3 border-bottom pb-2">Reject Guarantor Request</h5>
+                <p class="text-muted small mb-4">Are you sure you want to decline David Mutiso's request? This action cannot be undone.</p>
+                
+                <form onsubmit="event.preventDefault(); showSuccessAndClose('rejectModal', 'Request rejected. The member has been notified.');">
+                    <label class="fw-medium mb-2 small">Reason for Rejection (Optional)</label>
+                    <select class="form-select mb-4">
+                        <option selected>Prefer not to say</option>
+                        <option>Insufficient free deposits</option>
+                        <option>Not comfortable with the loan amount</option>
+                        <option>Already guaranteeing too many people</option>
+                    </select>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-glass w-50" data-bs-dismiss="modal">Go Back</button>
+                        <button type="submit" class="btn btn-danger w-50">Confirm Rejection</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="interventionModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-danger p-4" style="border-width: 2px;">
+                <div class="d-flex align-items-center gap-3 mb-4 border-bottom pb-3">
+                    <i class="bi bi-exclamation-triangle-fill text-danger fs-1"></i>
+                    <div>
+                        <h5 class="fw-bold text-danger mb-0">Defaulter Intervention</h5>
+                        <small class="text-dark fw-medium">Peter Ochieng is 45 days late.</small>
+                    </div>
+                </div>
+                
+                <p class="small text-muted mb-4">As a guarantor, you are at risk of losing <strong>KES 80,000</strong> of your deposits. Choose an action to mitigate this risk.</p>
+                
+                <div class="d-grid gap-3 mb-4">
+                    <button class="btn btn-outline-dark text-start p-3" onclick="event.preventDefault(); showSuccessAndClose('interventionModal', 'SMS reminder sent to Peter Ochieng on your behalf.');">
+                        <i class="bi bi-chat-dots-fill text-primary-theme me-2 fs-5"></i> Send Formal SACCO SMS Reminder
+                    </button>
+                    <button class="btn btn-outline-dark text-start p-3" onclick="event.preventDefault(); showSuccessAndClose('interventionModal', 'FOSA transfer initiated to clear their arrears.');">
+                        <i class="bi bi-wallet2 text-success me-2 fs-5"></i> Pay KES 14,500 Arrears via my FOSA
+                    </button>
+                    <button class="btn btn-outline-danger text-start p-3" onclick="event.preventDefault(); showSuccessAndClose('interventionModal', 'Dispute ticket raised with Credit Committee.');">
+                        <i class="bi bi-shield-slash-fill me-2 fs-5"></i> Raise Dispute with Credit Committee
+                    </button>
+                </div>
+                <button type="button" class="btn btn-glass w-100" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="replaceMeModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content p-4 text-center">
+                <i class="bi bi-arrow-left-right text-primary-theme fs-1 mb-3"></i>
+                <h5 class="fw-bold">Request Discharge</h5>
+                <p class="text-muted small mb-4">You are asking Jane Kamau to find a replacement guarantor so your KES 100,000 deposit can be freed.</p>
+                <button class="btn btn-theme w-100 mb-2" onclick="showSuccessAndClose('replaceMeModal', 'Replacement request sent to Jane Kamau.')">Send Request</button>
+                <button class="btn btn-glass w-100" data-bs-dismiss="modal">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="scoreModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content p-4">
+                <h5 class="fw-bold mb-3 border-bottom pb-2">Trust Score Breakdown</h5>
+                <p class="text-muted small mb-4">Your score (850) is excellent. Here is how you can maintain or improve it:</p>
+                <ul class="list-unstyled small">
+                    <li class="mb-3"><i class="bi bi-arrow-up-circle-fill text-success me-2"></i><strong>Maintain Savings:</strong> Consistent monthly BOSA contributions.</li>
+                    <li class="mb-3"><i class="bi bi-arrow-up-circle-fill text-success me-2"></i><strong>Repayments:</strong> Never missing a loan installment.</li>
+                    <li class="mb-3"><i class="bi bi-arrow-down-circle-fill text-danger me-2"></i><strong>Guarantor Risk:</strong> Guaranteeing members who default severely hurts your score.</li>
+                </ul>
+                <button class="btn btn-theme w-100" data-bs-dismiss="modal">Got it</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="vouchingHistoryModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content p-4">
+                <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-4">
+                    <h5 class="fw-bold mb-0">Guarantor History</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-striped align-middle small">
+                        <thead class="text-muted">
+                            <tr>
+                                <th>Date</th>
+                                <th>Member</th>
+                                <th>Amount Covered</th>
+                                <th>Outcome</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Jan 2024</td><td>Ann Wanjiku</td><td>KES 50,000</td>
+                                <td><span class="badge bg-success-subtle text-success">Loan Cleared</span></td>
+                            </tr>
+                            <tr>
+                                <td>May 2023</td><td>Michael K.</td><td>KES 150,000</td>
+                                <td><span class="badge bg-success-subtle text-success">Loan Cleared</span></td>
+                            </tr>
+                            <tr>
+                                <td>Oct 2022</td><td>Pauline M.</td><td>KES 20,000</td>
+                                <td><span class="badge bg-danger-subtle text-danger">Defaulted (Deposits Attached)</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="exposureModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-sm"><div class="modal-content p-4 text-center"><i class="bi bi-pie-chart-fill text-primary-theme fs-1 mb-3"></i><h5 class="fw-bold">Exposure Detail</h5><p class="small text-muted mb-4">Total BOSA: KES 450,200<br>Locked: KES 180,000<br>Free: KES 270,200</p><button class="btn btn-theme w-100" data-bs-dismiss="modal">Close</button></div></div></div>
+    <div class="modal fade" id="profileModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-sm"><div class="modal-content p-4 text-center"><img src="https://ui-avatars.com/api/?name=Member+User&background=00b347&color=fff" class="rounded-circle mx-auto mb-3" width="64"><h5 class="fw-bold mb-1">Member User</h5><p class="text-muted small mb-3">Member ID: 098765</p><button class="btn btn-glass w-100 mb-2" onclick="showSuccessAndClose('profileModal', 'Opening profile settings...')">Settings</button><button class="btn btn-danger w-100" onclick="showSuccessAndClose('profileModal', 'Successfully logged out.')">Logout</button></div></div></div>
+    <div class="modal fade" id="notificationModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-sm"><div class="modal-content p-4"><h5 class="fw-bold mb-3"><i class="bi bi-bell text-primary-theme me-2"></i>Notifications</h5><p class="small text-danger fw-bold border-bottom pb-2">URGENT: Peter Ochieng is in arrears.<br><em>10 mins ago</em></p><p class="small text-muted mb-0">David M. requested you to be a guarantor.<br><em>2 hrs ago</em></p></div></div></div>
+
+    <div class="modal fade" id="actionSuccessModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content border-0 text-center p-4">
+                <div class="icon-box green mx-auto mb-3 rounded-circle" style="width:60px; height:60px; font-size:2rem;">
+                    <i class="bi bi-check-lg"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Success</h5>
+                <p class="text-muted small" id="successModalMessage">Action completed successfully.</p>
+                <button type="button" class="btn btn-theme mt-2" data-bs-dismiss="modal">Okay</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Initialize tooltips
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl)
+        })
+
+        // UI Helper Functions to prevent dead ends
+        function setSuccessMsg(msg) {
+            document.getElementById('successModalMessage').innerText = msg;
+        }
+
+        function showSuccessAndClose(closeModalId, msg) {
+            const formModal = bootstrap.Modal.getInstance(document.getElementById(closeModalId));
+            if(formModal) formModal.hide();
+            
+            setSuccessMsg(msg);
+            const successModal = new bootstrap.Modal(document.getElementById('actionSuccessModal'));
+            successModal.show();
+        }
+    </script>
+</body>
+</html>

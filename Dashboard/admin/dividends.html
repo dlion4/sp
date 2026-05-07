@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SACCOPay Admin | Dividends & Wealth Distribution</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+    <style>
+        /* MASTER CSS: Light Green Glassmorphic Theme (Admin Variant) */
+        :root {
+            --app-bg: #e8eee9;
+            --glass-bg: rgba(255, 255, 255, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.9);
+            --glass-shadow: 0 8px 32px rgba(0, 150, 60, 0.05);
+            
+            --primary-green: #00b347; 
+            --primary-hover: #00993d;
+            --accent-green: #d1f2dd;
+            
+            --text-dark: #142e1d;
+            --text-muted: #5c7a67;
+            --text-light: #ffffff;
+            
+            --sidebar-width: 280px;
+        }
+
+        body {
+            background-color: var(--app-bg);
+            color: var(--text-dark);
+            font-family: 'Outfit', sans-serif;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 5% 5%, rgba(0, 179, 71, 0.04) 0%, transparent 40%),
+                radial-gradient(circle at 95% 95%, rgba(0, 179, 71, 0.04) 0%, transparent 40%);
+            background-attachment: fixed;
+        }
+
+        /* UI Components */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: var(--glass-shadow);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(0, 150, 60, 0.08);
+        }
+
+        .text-primary-theme { color: var(--primary-green) !important; }
+        .bg-primary-theme { background-color: var(--primary-green) !important; color: white; }
+        
+        .btn-theme {
+            background-color: var(--primary-green);
+            color: white;
+            border-radius: 12px;
+            font-weight: 600;
+            padding: 10px 24px;
+            border: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 179, 71, 0.2);
+        }
+        .btn-theme:hover { background-color: var(--primary-hover); color: white; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0, 179, 71, 0.3); }
+        
+        .btn-glass {
+            background: rgba(255, 255, 255, 0.9);
+            color: var(--text-dark);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            font-weight: 600;
+            padding: 10px 24px;
+            transition: all 0.3s ease;
+        }
+        .btn-glass:hover { background: white; color: var(--primary-green); border-color: var(--primary-green); }
+
+        .icon-box {
+            width: 48px; height: 48px;
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem;
+        }
+        .icon-box.green { background: var(--accent-green); color: var(--primary-green); }
+        .icon-box.purple { background: rgba(111,66,193,0.1); color: #6f42c1; }
+        .icon-box.warning { background: rgba(255,193,7,0.1); color: #ffc107; }
+        .icon-box.danger { background: rgba(220,53,69,0.1); color: #dc3545; }
+        .icon-box.dark { background: rgba(0,0,0,0.05); color: #333; }
+
+        /* Layout */
+        #sidebar {
+            width: var(--sidebar-width);
+            position: fixed; top: 0; left: 0; height: 100vh;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--glass-border);
+            z-index: 1000;
+            padding: 20px 0;
+            display: flex; flex-direction: column;
+        }
+        
+        #main-content {
+            margin-left: var(--sidebar-width);
+            padding: 30px;
+            min-height: 100vh;
+        }
+
+        .nav-link-sb {
+            color: var(--text-muted);
+            border-radius: 0 20px 20px 0;
+            margin-bottom: 4px;
+            padding: 12px 24px;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: flex; align-items: center; gap: 12px;
+            text-decoration: none;
+            margin-right: 20px;
+        }
+        .nav-link-sb:hover, .nav-link-sb.active {
+            background: var(--accent-green);
+            color: var(--primary-green);
+            border-left: 4px solid var(--primary-green);
+        }
+
+        /* Forms & Modals */
+        .form-control, .form-select { background: rgba(255,255,255,0.8); border: 1px solid rgba(0,0,0,0.1); border-radius: 12px; padding: 10px 16px; font-weight: 500;}
+        .form-control:focus, .form-select:focus { background: #fff; border-color: var(--primary-green); box-shadow: 0 0 0 0.25rem rgba(0, 179, 71, 0.1); }
+        .modal-content { background: rgba(245, 248, 246, 0.98); backdrop-filter: blur(25px); border: 1px solid var(--glass-border); border-radius: 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.1); }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(0, 179, 71, 0.2); border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <nav id="sidebar" class="d-none d-lg-flex shadow-sm">
+        <div class="px-4 mb-4">
+            <a href="#" class="d-flex align-items-center text-decoration-none" style="color: var(--text-dark);">
+                <i class="bi bi-shield-lock-fill fs-2 text-primary-theme me-2"></i>
+                <div class="d-flex flex-column">
+                    <span class="fs-5 fw-bold" style="line-height: 1;">Admin Portal</span>
+                    <span class="small text-muted fw-bold" style="font-size: 0.7rem;">SACCOPay Multi-Tenant</span>
+                </div>
+            </a>
+        </div>
+
+        <div class="px-4 mb-4">
+            <div class="p-3 rounded-3 border bg-white shadow-sm">
+                <small class="text-muted d-block mb-1" style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase;">Active Workspace</small>
+                <div class="d-flex justify-content-between align-items-center">
+                    <h6 class="fw-black mb-0 text-dark" style="font-weight: 900;">RONGO SACCO LTD</h6>
+                </div>
+            </div>
+        </div>
+
+        <h6 class="text-uppercase text-muted fw-bold px-4 mb-2 mt-2" style="font-size: 0.7rem; letter-spacing: 1px;">Command & Config</h6>
+        <div class="flex-grow-1 overflow-auto">
+            <a class="nav-link-sb" href="#"><i class="bi bi-speedometer2 fs-5"></i> System Cockpit</a>
+            <a class="nav-link-sb" href="#"><i class="bi bi-journal-album fs-5"></i> Finance & Core Acc</a>
+            <a class="nav-link-sb active" href="#"><i class="bi bi-cash-coin fs-5"></i> Wealth Distribution</a>
+            <a class="nav-link-sb" href="#"><i class="bi bi-diagram-3 fs-5"></i> Billing & Deductions</a>
+            <a class="nav-link-sb" href="#"><i class="bi bi-file-earmark-check fs-5"></i> SASRA Compliance</a>
+        </div>
+        
+        <div class="px-4 mt-auto">
+            <button class="btn btn-outline-danger w-100 fw-bold"><i class="bi bi-box-arrow-left me-2"></i>Exit Portal</button>
+        </div>
+    </nav>
+
+    <main id="main-content">
+        <header class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="fw-bold mb-0">Dividends & Wealth Distribution</h2>
+                <p class="text-muted mb-0">Manage FY25 Surplus, Rebates, Adjustments, and Payouts.</p>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-theme fw-bold" data-bs-toggle="modal" data-bs-target="#batchPayoutModal"><i class="bi bi-rocket-takeoff-fill me-2"></i>Execute Payment Batch</button>
+                <div style="width: 1px; height: 30px; background: var(--glass-border);"></div>
+                <div class="glass-card px-3 py-2 d-flex align-items-center gap-2" style="border-radius: 50px;">
+                    <img src="https://ui-avatars.com/api/?name=Finance+Admin&background=0d6efd&color=fff" class="rounded-circle" width="35">
+                    <div class="d-flex flex-column lh-1">
+                        <span class="fw-bold text-dark" style="font-size: 0.9rem;">Finance Chief</span>
+                        <span class="text-muted fw-medium" style="font-size: 0.7rem;">Rongo SACCO</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- KPI Row -->
+        <div class="row g-4 mb-4">
+            <!-- Net Surplus -->
+            <div class="col-lg-3 col-md-6">
+                <div class="glass-card p-4 h-100 position-relative border-primary" style="border-width: 2px;">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="fw-bold text-muted small text-uppercase">Net Surplus (FY25)</span>
+                        <div class="icon-box info"><i class="bi bi-graph-up"></i></div>
+                    </div>
+                    <h3 class="fw-bold mb-1 text-dark">KES 145.2M</h3>
+                    <p class="text-muted small mb-0 mt-1">Pre-distribution Profit</p>
+                </div>
+            </div>
+            <!-- Reserve -->
+            <div class="col-lg-3 col-md-6">
+                <div class="glass-card p-4 h-100 position-relative border-danger" style="border-width: 2px; background: linear-gradient(135deg, rgba(220,53,69,0.05), transparent);">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="fw-bold text-danger small text-uppercase">Statutory Reserve</span>
+                        <div class="icon-box danger"><i class="bi bi-shield-lock-fill"></i></div>
+                    </div>
+                    <h3 class="fw-bold mb-1 text-danger">KES 29.0M</h3>
+                    <p class="text-danger opacity-75 fw-bold small mb-0 mt-1"><i class="bi bi-info-circle me-1"></i>Mandated Lock</p>
+                </div>
+            </div>
+            <!-- Distributable -->
+            <div class="col-lg-3 col-md-6">
+                <div class="glass-card p-4 h-100 position-relative border-success" style="border-width: 2px; background: linear-gradient(135deg, rgba(0,179,71,0.05), transparent);">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="fw-bold text-success small text-uppercase">Distributable Surplus</span>
+                        <div class="icon-box green"><i class="bi bi-gift-fill"></i></div>
+                    </div>
+                    <h3 class="fw-bold mb-1 text-success">KES 116.2M</h3>
+                    <p class="text-success small fw-bold mb-0 mt-1">Available for Rebates</p>
+                </div>
+            </div>
+            <!-- Total Payout -->
+            <div class="col-lg-3 col-md-6">
+                <div class="glass-card p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="fw-bold text-muted small text-uppercase">Proposed Payout Total</span>
+                        <div class="icon-box dark"><i class="bi bi-cash-coin"></i></div>
+                    </div>
+                    <h3 class="fw-bold mb-1 text-dark">KES 114.5M</h3>
+                    <p class="text-muted small mb-0 mt-1">Retained Earnings: <strong>KES 1.7M</strong></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- NEW SECTION: Pre-Payout Actions -->
+        <!-- REPLACEMENT: Pre-Payout Adjustments & Authorizations -->
+<h5 class="fw-bold mb-3 mt-5">Pre-Payout Adjustments & Authorizations</h5>
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="glass-card p-4 h-100 border-warning" style="border-width: 2px; background: linear-gradient(135deg, rgba(255, 193, 7, 0.05), transparent);">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold mb-0"><i class="bi bi-cone-striped text-warning me-2"></i>Loan Arrears Auto-Recovery</h6>
+                <span class="badge bg-warning text-dark">312 Pending Run</span>
+            </div>
+            <p class="text-muted small mb-3">Intercept member dividends to recover defaulted loans. Edit recovery amounts, set installments, or freeze guarantors.</p>
+            <div class="d-flex align-items-center justify-content-between p-2 bg-white rounded border mb-3">
+                <span class="small fw-bold">Est. Recovery: <span class="text-success">KES 4.2M</span></span>
+                <button class="btn btn-sm btn-dark fw-bold" data-bs-toggle="modal" data-bs-target="#defaultersTableModal">Manage Defaulters</button>
+            </div>
+            <button class="btn btn-outline-dark w-100 fw-bold btn-sm" onclick="showSuccessAndClose('none', 'Global Loan recovery engine initiated.')">Execute Global Recovery</button>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="glass-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold mb-0"><i class="bi bi-gear-fill text-primary me-2"></i>Global System Configuration</h6>
+                <button class="btn btn-sm btn-light border text-primary fw-bold" data-bs-toggle="modal" data-bs-target="#sysConfigModal">Edit Params</button>
+            </div>
+            <p class="text-muted small mb-3">Set annual rates, cut-off dates, and statutory limits for the active financial year.</p>
+            <div class="row g-2 small">
+                <div class="col-6"><div class="p-2 bg-light border rounded"><strong>FY:</strong> 2024/2025</div></div>
+                <div class="col-6"><div class="p-2 bg-light border rounded"><strong>Deadline:</strong> 31-Mar-2026</div></div>
+                <div class="col-6"><div class="p-2 bg-light border rounded"><strong>Div Rate:</strong> 12.5%</div></div>
+                <div class="col-6"><div class="p-2 bg-light border rounded"><strong>Int Rate:</strong> 8.5%</div></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+        <!-- Mebmer Payout Detailed Table -->
+        <h5 class="fw-bold mb-3 mt-5">Member Accounts & Direct Payouts</h5>
+        <div class="glass-card p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3 flex-wrap gap-2">
+                <h6 class="fw-bold mb-0"><i class="bi bi-people-fill text-muted me-2"></i>Detailed Distribution Ledger</h6>
+                <div class="d-flex gap-2">
+                    <select class="form-select form-select-sm w-auto">
+                        <option>All Members</option>
+                        <option>No Arrears</option>
+                        <option>Capitalization Opt-Ins</option>
+                    </select>
+                    <input type="text" class="form-control form-control-sm" placeholder="Search Member ID / Name..." style="width: 250px;">
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 bg-white border rounded-3 overflow-hidden small">
+                    <thead class="table-light text-muted">
+                        <tr>
+                            <th>Member Name</th>
+                            <th>Shares (KES)</th>
+                            <th>Deposits (KES)</th>
+                            <th>Share Div.</th>
+                            <th>Dep. Interest</th>
+                            <th class="text-danger">WHT (5%)</th>
+                            <th class="text-success fw-bold">Net Payout</th>
+                            <th class="text-center">Controls</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="fw-bold text-dark">James Njoroge <small class="text-muted fw-normal d-block">ID: 09211</small></td>
+                            <td>34,000</td>
+                            <td>145,800</td>
+                            <td>4,250</td>
+                            <td>12,400</td>
+                            <td class="text-danger">-832</td>
+                            <td class="text-success fw-bold">15,818</td>
+                            <td class="text-center">
+                                <div class="btn-group">
+                                    <button class="btn btn-sm btn-light border text-primary fw-bold" data-bs-toggle="modal" data-bs-target="#memberDetailsModal">View</button>
+                                    <button class="btn btn-sm btn-success border-success fw-bold" data-bs-toggle="modal" data-bs-target="#payIndividualModal">Pay</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold text-dark">Sarah Kiprono <small class="text-muted fw-normal d-block">ID: 08112</small></td>
+                            <td>52,000</td>
+                            <td>377,600</td>
+                            <td>6,500</td>
+                            <td>32,100</td>
+                            <td class="text-danger">-1,930</td>
+                            <td class="text-success fw-bold">36,670</td>
+                            <td class="text-center">
+                                <div class="btn-group">
+                                    <button class="btn btn-sm btn-light border text-primary fw-bold" data-bs-toggle="modal" data-bs-target="#memberDetailsModal">View</button>
+                                    <button class="btn btn-sm btn-success border-success fw-bold" data-bs-toggle="modal" data-bs-target="#payIndividualModal">Pay</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold text-dark">David Mutiso <small class="text-muted fw-normal d-block">ID: 02214 <span class="badge bg-warning text-dark ms-1">Has Arrears</span></small></td>
+                            <td>24,000</td>
+                            <td>100,000</td>
+                            <td>3,000</td>
+                            <td>8,500</td>
+                            <td class="text-danger">-575</td>
+                            <td class="text-success fw-bold">10,925</td>
+                            <td class="text-center">
+                                <div class="btn-group">
+                                    <button class="btn btn-sm btn-light border text-primary fw-bold" data-bs-toggle="modal" data-bs-target="#memberDetailsModal">View</button>
+                                    <button class="btn btn-sm btn-success border-success fw-bold" data-bs-toggle="modal" data-bs-target="#payIndividualModal">Pay</button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- NEW SECTION: Master Transactions Ledger -->
+<h5 class="fw-bold mb-3 mt-5">Master Transactions Ledger</h5>
+<div class="glass-card p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3 flex-wrap gap-2">
+        <h6 class="fw-bold mb-0"><i class="bi bi-list-columns-reverse text-muted me-2"></i>Transaction Tracking</h6>
+        <div class="d-flex gap-2">
+            <input type="date" class="form-control form-control-sm w-auto">
+            <select class="form-select form-select-sm w-auto">
+                <option>All Types</option>
+                <option>Individual Payouts</option>
+                <option>Tax Withholding (KRA)</option>
+                <option>Loan Arrears Recovery</option>
+            </select>
+            <button class="btn btn-sm btn-outline-dark fw-bold"><i class="bi bi-download"></i> CSV</button>
+        </div>
+    </div>
+
+    <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+        <table class="table table-hover align-middle mb-0 bg-white border rounded-3 overflow-hidden small">
+            <thead class="table-light text-muted sticky-top">
+                <tr>
+                    <th>Trx ID</th>
+                    <th>Date & Time</th>
+                    <th>Member/Entity</th>
+                    <th>Type</th>
+                    <th>Amount (KES)</th>
+                    <th>Status</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="text-muted">TRX-99821</td>
+                    <td>12 Feb 2026, 14:30</td>
+                    <td class="fw-bold">James Njoroge <small class="text-muted d-block">ID: 09211</small></td>
+                    <td><span class="badge bg-primary bg-opacity-10 text-primary border border-primary">Div Payout</span></td>
+                    <td class="fw-bold text-success">+15,818</td>
+                    <td><span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Completed</span></td>
+                    <td class="text-end"><button class="btn btn-sm btn-light border text-primary"><i class="bi bi-pencil-square"></i></button></td>
+                </tr>
+                <tr>
+                    <td class="text-muted">TRX-99822</td>
+                    <td>12 Feb 2026, 14:30</td>
+                    <td class="fw-bold">KRA Domestic Taxes <small class="text-muted d-block">PIN: P0512...</small></td>
+                    <td><span class="badge bg-danger bg-opacity-10 text-danger border border-danger">Tax (WHT)</span></td>
+                    <td class="fw-bold text-dark">5,725,000</td>
+                    <td><span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split me-1"></i>Pending M-Pesa</span></td>
+                    <td class="text-end"><button class="btn btn-sm btn-light border text-primary"><i class="bi bi-pencil-square"></i></button></td>
+                </tr>
+                <tr>
+                    <td class="text-muted">TRX-99823</td>
+                    <td>12 Feb 2026, 14:32</td>
+                    <td class="fw-bold">David Mutiso <small class="text-muted d-block">ID: 02214</small></td>
+                    <td><span class="badge bg-warning bg-opacity-10 text-warning border border-warning">Loan Recovery</span></td>
+                    <td class="fw-bold text-danger">-8,500</td>
+                    <td><span class="badge bg-danger"><i class="bi bi-x-circle me-1"></i>Failed (Bal low)</span></td>
+                    <td class="text-end"><button class="btn btn-sm btn-light border text-primary"><i class="bi bi-arrow-clockwise"></i></button></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+        <h5 class="fw-bold mb-3 mt-5">Global Rules & Taxation</h5>
+        <div class="row g-4 mb-5">
+            <!-- WHT Widget -->
+            <div class="col-lg-6">
+                <div class="glass-card p-4 h-100 d-flex flex-column border-danger" style="border-width: 2px;">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="fw-bold mb-0"><i class="bi bi-bank text-danger me-2"></i>KRA Withholding Tax (WHT)</h6>
+                        <span class="badge bg-danger">Statutory</span>
+                    </div>
+                    <div class="bg-white p-3 rounded-3 shadow-sm border mb-4 flex-grow-1">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="small fw-medium">Gross Distribution</span>
+                            <span class="small fw-bold">KES 114,500,000</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="small fw-medium text-danger">Tax to Withhold (5%)</span>
+                            <span class="small fw-bold text-danger">- KES 5,725,000</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center pt-2 mt-2 border-top">
+                            <span class="fw-bold text-dark">Net Payable</span>
+                            <span class="fw-bold text-success fs-5">KES 108,775,000</span>
+                        </div>
+                    </div>
+                    <button class="btn btn-outline-danger w-100 fw-bold" onclick="showSuccessAndClose('none', 'iTax CSV File Downloaded.')">Export KRA iTax Schedule</button>
+                </div>
+            </div>
+
+            <!-- Bonus Issue Configuration -->
+            <div class="col-lg-6">
+                <div class="glass-card p-4 h-100" style="background: linear-gradient(135deg, rgba(212, 175, 55, 0.05), transparent); border: 1px solid rgba(212, 175, 55, 0.3);">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="icon-box" style="background: rgba(212, 175, 55, 0.1); color: #b8860b;"><i class="bi bi-arrow-repeat"></i></div>
+                        <h6 class="fw-bold mb-0">Bonus Issue & Manual Capitalization</h6>
+                    </div>
+                    <p class="text-muted small mb-3">Automatically reinvest dividends into Share Capital, or manually assign bonus share values for specific members.</p>
+                    <div class="d-flex justify-content-between align-items-center mb-3 p-2 bg-white rounded border shadow-sm">
+                        <small class="fw-bold">Currently Capitalizing</small>
+                        <span class="badge bg-warning text-dark">KES 8.075M</span>
+                    </div>
+                    <button class="btn btn-outline-dark w-100 fw-bold mt-auto" data-bs-toggle="modal" data-bs-target="#bonusIssueModal">Configure Retentions & Bonuses</button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- MODAL: Execute Batch Payout (Upgraded) -->
+    <div class="modal fade" id="batchPayoutModal" tabindex="-1" data-bs-backdrop="static">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content border-primary" style="border-width: 2px;">
+                <div class="modal-header border-0 pb-0 bg-primary bg-opacity-10 pt-3">
+                    <h4 class="fw-bold text-primary mb-2"><i class="bi bi-rocket-takeoff-fill me-2"></i>Execute Dividend Batch</h4>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4 bg-white">
+                    <p class="text-muted small mb-4">Review and adjust final parameters before instructing the system to disburse funds to members' SACCO Pay wallets.</p>
+                    
+                    <form onsubmit="event.preventDefault(); document.getElementById('payoutSpinner').classList.remove('d-none'); setTimeout(() => { showSuccessAndClose('batchPayoutModal', 'CRITICAL SUCCESS: Payouts processed to SACCO Pay Wallets.'); }, 2500);">
+                        
+                        <!-- Editable Batch Parameters -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="small fw-bold text-muted mb-1">Execution / Value Date</label>
+                                <input type="date" class="form-control fw-bold" required id="payoutDate">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="small fw-bold text-muted mb-1">Destination Route</label>
+                                <select class="form-select fw-bold text-primary" required>
+                                    <option value="saccopay">SACCO Pay Wallet (Instant)</option>
+                                    <option value="fosa">Internal FOSA Accounts</option>
+                                    <option value="bank">External Bank / EFT</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="p-3 bg-light border rounded mb-4">
+                            <h6 class="fw-bold mb-3 border-bottom pb-2">Final Batch Adjustments (KES)</h6>
+                            <div class="row g-2 align-items-center mb-2">
+                                <div class="col-5"><small class="fw-medium">Total Gross Declared</small></div>
+                                <div class="col-7"><input type="text" class="form-control form-control-sm" value="114,500,000" disabled></div>
+                            </div>
+                            <div class="row g-2 align-items-center mb-2">
+                                <div class="col-5"><small class="fw-medium text-danger">Less: KRA WHT (5%)</small></div>
+                                <div class="col-7"><input type="text" class="form-control form-control-sm text-danger" value="5,725,000" disabled></div>
+                            </div>
+                            <div class="row g-2 align-items-center mb-2">
+                                <div class="col-5"><small class="fw-medium text-warning">Less: Manual Loan Recoveries</small></div>
+                                <div class="col-7"><input type="number" class="form-control form-control-sm text-warning" value="4200000" id="manualAdjust"></div>
+                            </div>
+                            <div class="row g-2 align-items-center mt-3 pt-2 border-top">
+                                <div class="col-5"><span class="fw-bold">Final Net to Wallets</span></div>
+                                <div class="col-7"><input type="text" class="form-control fw-bold text-success" value="104,575,000" readonly></div>
+                            </div>
+                        </div>
+
+                        <div class="form-check mb-4 p-3 bg-danger bg-opacity-10 border border-danger rounded">
+                            <input class="form-check-input border-danger ms-1 me-2 mt-1" type="checkbox" id="payoutConfirm" required>
+                            <label class="form-check-label small fw-bold text-dark" for="payoutConfirm">
+                                I confirm the AGM has approved these rates. I authorize the immediate transfer of funds to members' SACCO Pay Wallets and automated KRA deductions.
+                            </label>
+                        </div>
+                        <div class="d-flex justify-content-end gap-2">
+                            <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal">Abort</button>
+                            <button type="submit" class="btn btn-primary px-5 fw-bold">
+                                <span class="d-none spinner-border spinner-border-sm me-2" id="payoutSpinner"></span> Disburse Funds
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Member Details Dossier -->
+    <div class="modal fade" id="memberDetailsModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="fw-bold mb-0">Member Financial Dossier</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <img src="https://ui-avatars.com/api/?name=James+Njoroge&background=00b347&color=fff" class="rounded-circle" width="60">
+                        <div>
+                            <h5 class="fw-bold mb-0 text-dark">James Njoroge</h5>
+                            <span class="text-muted small">Member ID: 09211 | Status: Active</span>
+                        </div>
+                    </div>
+                    
+                    <div class="row g-3 mb-4">
+                        <div class="col-6">
+                            <div class="p-2 border rounded bg-light">
+                                <small class="text-muted d-block">Share Capital</small>
+                                <span class="fw-bold">KES 34,000</span>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-2 border rounded bg-light">
+                                <small class="text-muted d-block">BOSA Deposits</small>
+                                <span class="fw-bold">KES 145,800</span>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-2 border rounded bg-light border-danger">
+                                <small class="text-danger d-block">Active Loan Arrears</small>
+                                <span class="fw-bold text-danger">KES 0.00</span>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-2 border rounded bg-light border-success">
+                                <small class="text-success d-block">Net Dividend Due</small>
+                                <span class="fw-bold text-success">KES 15,818</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-outline-primary w-100 fw-bold mb-2"><i class="bi bi-file-pdf me-2"></i>Download Statement</button>
+                    <button class="btn btn-success w-100 fw-bold" data-bs-toggle="modal" data-bs-target="#payIndividualModal">Proceed to Pay Individually</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Confirm Individual Payout -->
+    <div class="modal fade" id="payIndividualModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content p-4 text-center border-success" style="border-width: 2px;">
+                <div class="icon-box green mx-auto mb-3 rounded-circle" style="width:60px; height:60px; font-size:2rem;">
+                    <i class="bi bi-wallet2"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Confirm Payment</h5>
+                <p class="text-muted small mb-4">Are you sure you want to instantly remit <strong>KES 15,818</strong> to the SACCO Pay Wallet for <strong>James Njoroge</strong>?</p>
+                <div class="d-flex flex-column gap-2">
+                    <button class="btn btn-success fw-bold" onclick="showSuccessAndClose('payIndividualModal', 'Payment of KES 15,818 successfully sent to James Njoroge via SACCO Pay Wallet.')">Yes, Send Money</button>
+                    <button class="btn btn-light border" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Bonus Issue & Manual Config -->
+    <div class="modal fade" id="bonusIssueModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content border-dark" style="border-width: 2px;">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-dark"><i class="bi bi-arrow-repeat text-warning me-2"></i>Bonus & Capitalization Settings</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4 bg-white">
+                    
+                    <ul class="nav nav-tabs mb-3" id="bonusTabs" role="tablist">
+                        <li class="nav-item" role="presentation"><button class="nav-link active fw-bold" data-bs-toggle="tab" data-bs-target="#globalRules">Global Rules</button></li>
+                        <li class="nav-item" role="presentation"><button class="nav-link fw-bold" data-bs-toggle="tab" data-bs-target="#manualEntry">Manual Assignment</button></li>
+                    </ul>
+
+                    <div class="tab-content">
+                        <!-- Global Rules Tab -->
+                        <div class="tab-pane fade show active" id="globalRules">
+                            <p class="text-muted small mb-4">Apply automated logic across all members before generating payouts.</p>
+                            <form onsubmit="event.preventDefault(); showSuccessAndClose('bonusIssueModal', 'Global capitalization rules saved.');">
+                                <div class="form-check mb-3 p-2 bg-light rounded border">
+                                    <input class="form-check-input ms-1 me-2 mt-1" type="radio" name="bonusOpt" id="bOpt1" checked>
+                                    <label class="form-check-label small fw-bold text-dark" for="bOpt1">Honor Member Opt-ins only</label>
+                                    <small class="d-block text-muted ms-4">Only capitalize for members who requested it via app.</small>
+                                </div>
+                                <div class="form-check mb-4 p-2 bg-light rounded border">
+                                    <input class="form-check-input ms-1 me-2 mt-1" type="radio" name="bonusOpt" id="bOpt2">
+                                    <label class="form-check-label small fw-bold text-danger" for="bOpt2">Mandatory Minimum Share Top-up</label>
+                                    <small class="text-muted d-block ms-4">Force deduct from dividends for any member whose Share Capital is below the KES 30,000 statutory minimum before paying out cash.</small>
+                                </div>
+                                <button type="submit" class="btn btn-dark w-100 fw-bold">Save Global Logic</button>
+                            </form>
+                        </div>
+
+                        <!-- Manual Assignment Tab -->
+                        <div class="tab-pane fade" id="manualEntry">
+                            <p class="text-muted small mb-3">Manually assign exact bonus amounts or retention figures for specific individuals overriding global rules.</p>
+                            <div class="d-flex mb-3 gap-2">
+                                <input type="text" class="form-control form-control-sm" placeholder="Search Member Name...">
+                                <button class="btn btn-sm btn-theme"><i class="bi bi-search"></i></button>
+                            </div>
+                            <div class="table-responsive" style="max-height: 250px;">
+                                <table class="table table-sm table-bordered align-middle small">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Member</th>
+                                            <th>Calculated Div</th>
+                                            <th style="width: 150px;">Manual Bonus (Add)</th>
+                                            <th style="width: 150px;">Retention (Deduct)</th>
+                                            <th>Save</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td class="fw-bold">James Njoroge</td>
+                                            <td>15,818</td>
+                                            <td><input type="number" class="form-control form-control-sm" value="0"></td>
+                                            <td><input type="number" class="form-control form-control-sm" value="0"></td>
+                                            <td><button class="btn btn-sm btn-outline-success"><i class="bi bi-check2"></i></button></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="fw-bold">Sarah Kiprono</td>
+                                            <td>36,670</td>
+                                            <td><input type="number" class="form-control form-control-sm" value="5000"></td>
+                                            <td><input type="number" class="form-control form-control-sm" value="0"></td>
+                                            <td><button class="btn btn-sm btn-success"><i class="bi bi-check2"></i> Saved</button></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <button class="btn btn-outline-dark w-100 mt-3 fw-bold" onclick="showSuccessAndClose('bonusIssueModal', 'Manual overrides applied to the distribution ledger.')">Apply Overrides to Batch</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification & Success Modals -->
+    <div class="modal fade" id="actionSuccessModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content border-0 text-center p-4">
+                <div class="icon-box green mx-auto mb-3 rounded-circle" style="width:60px; height:60px; font-size:2rem;">
+                    <i class="bi bi-check-lg"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Operation Success</h5>
+                <p class="text-muted small" id="successModalMessage">Admin action executed successfully.</p>
+                <button type="button" class="btn btn-theme mt-2" data-bs-dismiss="modal">Acknowledge</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Global System Configuration -->
+<div class="modal fade" id="sysConfigModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="fw-bold mb-0"><i class="bi bi-gear-fill text-primary-theme me-2"></i>System Parameters</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4 bg-light">
+                <form onsubmit="event.preventDefault(); showSuccessAndClose('sysConfigModal', 'System parameters updated securely.');">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="small fw-medium mb-1">Financial Year</label>
+                            <input type="text" class="form-control" value="2024/2025" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="small fw-medium mb-1">AGM Approval Date</label>
+                            <input type="date" class="form-control" value="2026-02-10" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="small fw-medium mb-1">Payout Deadline</label>
+                            <input type="date" class="form-control text-danger fw-bold" value="2026-03-31" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="small fw-medium mb-1">Statutory Reserve (%)</label>
+                            <input type="number" class="form-control" value="20" disabled>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="small fw-medium mb-1">Share Dividend (%)</label>
+                            <input type="number" step="0.1" class="form-control fw-bold text-success" value="12.5" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="small fw-medium mb-1">Deposit Interest (%)</label>
+                            <input type="number" step="0.1" class="form-control fw-bold text-primary" value="8.5" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-theme w-100 py-2 fw-bold mt-2">Save Configurations</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: Defaulters Management Table -->
+<div class="modal fade" id="defaultersTableModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+        <div class="modal-content border-warning" style="border-width: 2px;">
+            <div class="modal-header border-0 pb-0 bg-warning bg-opacity-10 pt-3">
+                <h5 class="fw-bold text-dark mb-2"><i class="bi bi-exclamation-triangle-fill text-warning me-2"></i>Defaulters & Arrears Management</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4 bg-white">
+                <p class="text-muted small mb-3">Manually adjust recovery amounts, set installment plans, or apply strict sanctions to guarantors.</p>
+                
+                <div class="table-responsive">
+                    <table class="table table-bordered align-middle small bg-light">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Member Name & ID</th>
+                                <th>Total Arrears</th>
+                                <th>Gross Dividend</th>
+                                <th>Recovery Plan (Editable KES)</th>
+                                <th>Guarantors Action</th>
+                                <th>Strict Controls</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="fw-bold">David Mutiso <br><small class="text-muted">ID: 02214</small></td>
+                                <td class="text-danger fw-bold">85,000</td>
+                                <td class="text-success fw-bold">10,925</td>
+                                <td>
+                                    <div class="input-group input-group-sm">
+                                        <select class="form-select" style="max-width: 120px;">
+                                            <option>Full Deduct</option>
+                                            <option selected>Installment</option>
+                                            <option>Defer</option>
+                                        </select>
+                                        <input type="number" class="form-control fw-bold" value="5000">
+                                    </div>
+                                </td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-danger w-100" onclick="toggleToast('2 Guarantors Frozen.')">Freeze 2 Guarantors</button>
+                                </td>
+                                <td class="text-center">
+                                    <button class="btn btn-sm btn-dark" data-bs-toggle="modal" data-bs-target="#strictSanctionsModal"><i class="bi bi-sliders"></i> Sanctions</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <button class="btn btn-warning fw-bold w-100 mt-3" onclick="showSuccessAndClose('defaultersTableModal', 'Defaulter recovery plans updated.')">Save All Recovery Plans</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: Strict Defaulter Sanctions (12+ Features) -->
+<div class="modal fade" id="strictSanctionsModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-danger" style="border-width: 2px;">
+            <div class="modal-header border-0 pb-0 pt-3">
+                <h5 class="fw-bold text-danger mb-2"><i class="bi bi-shield-slash-fill me-2"></i>Advanced Account Sanctions: David Mutiso</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4 bg-white">
+                <div class="alert alert-danger small py-2 mb-4">
+                    <i class="bi bi-info-circle-fill me-2"></i> Toggling these features will instantly restrict the member's capabilities across the SACCOPay ecosystem.
+                </div>
+                
+                <div class="row g-3">
+                    <!-- Column 1 -->
+                    <div class="col-md-6">
+                        <div class="form-check form-switch p-2 bg-light border rounded mb-2 d-flex align-items-center">
+                            <input class="form-check-input ms-0 me-3 mt-0" type="checkbox" role="switch" id="s1" checked>
+                            <label class="form-check-label small fw-bold text-dark" for="s1">Freeze SACCOPay Wallet Balance</label>
+                        </div>
+                        <div class="form-check form-switch p-2 bg-light border rounded mb-2 d-flex align-items-center">
+                            <input class="form-check-input ms-0 me-3 mt-0" type="checkbox" role="switch" id="s2" checked>
+                            <label class="form-check-label small fw-bold text-dark" for="s2">Block Mobile/Instant Loans</label>
+                        </div>
+                        <div class="form-check form-switch p-2 bg-light border rounded mb-2 d-flex align-items-center">
+                            <input class="form-check-input ms-0 me-3 mt-0" type="checkbox" role="switch" id="s3">
+                            <label class="form-check-label small fw-bold text-dark" for="s3">Block Long-Term Loan Apps</label>
+                        </div>
+                        <div class="form-check form-switch p-2 bg-light border rounded mb-2 d-flex align-items-center">
+                            <input class="form-check-input ms-0 me-3 mt-0" type="checkbox" role="switch" id="s4" checked>
+                            <label class="form-check-label small fw-bold text-dark" for="s4">Freeze Non-Withdrawable Deposits</label>
+                        </div>
+                        <div class="form-check form-switch p-2 bg-light border rounded mb-2 d-flex align-items-center">
+                            <input class="form-check-input ms-0 me-3 mt-0" type="checkbox" role="switch" id="s5">
+                            <label class="form-check-label small fw-bold text-danger" for="s5">Intercept 100% Future Dividends</label>
+                        </div>
+                        <div class="form-check form-switch p-2 bg-light border rounded mb-2 d-flex align-items-center">
+                            <input class="form-check-input ms-0 me-3 mt-0" type="checkbox" role="switch" id="s6">
+                            <label class="form-check-label small fw-bold text-danger" for="s6">Freeze Guarantor Accounts (Auto)</label>
+                        </div>
+                    </div>
+                    <!-- Column 2 -->
+                    <div class="col-md-6">
+                        <div class="form-check form-switch p-2 bg-light border rounded mb-2 d-flex align-items-center">
+                            <input class="form-check-input ms-0 me-3 mt-0" type="checkbox" role="switch" id="s7">
+                            <label class="form-check-label small fw-bold text-dark" for="s7">Suspend ATM / Visa Card Access</label>
+                        </div>
+                        <div class="form-check form-switch p-2 bg-light border rounded mb-2 d-flex align-items-center">
+                            <input class="form-check-input ms-0 me-3 mt-0" type="checkbox" role="switch" id="s8">
+                            <label class="form-check-label small fw-bold text-dark" for="s8">Block USSD (*888#) Access</label>
+                        </div>
+                        <div class="form-check form-switch p-2 bg-light border rounded mb-2 d-flex align-items-center">
+                            <input class="form-check-input ms-0 me-3 mt-0" type="checkbox" role="switch" id="s9" checked>
+                            <label class="form-check-label small fw-bold text-dark" for="s9">Route External Deposits to Arrears</label>
+                        </div>
+                        <div class="form-check form-switch p-2 bg-light border rounded mb-2 d-flex align-items-center">
+                            <input class="form-check-input ms-0 me-3 mt-0" type="checkbox" role="switch" id="s10">
+                            <label class="form-check-label small fw-bold text-dark" for="s10">Impose 5% Daily Default Penalty</label>
+                        </div>
+                        <div class="form-check form-switch p-2 bg-light border rounded mb-2 d-flex align-items-center">
+                            <input class="form-check-input ms-0 me-3 mt-0" type="checkbox" role="switch" id="s11">
+                            <label class="form-check-label small fw-bold text-dark" for="s11">Flag for CRB Listing (30 Days)</label>
+                        </div>
+                        <div class="form-check form-switch p-2 bg-light border rounded mb-2 d-flex align-items-center">
+                            <input class="form-check-input ms-0 me-3 mt-0" type="checkbox" role="switch" id="s12">
+                            <label class="form-check-label small fw-bold text-danger" for="s12">Handover to Debt Collection Agency</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    <button class="btn btn-outline-dark fw-bold" data-bs-target="#defaultersTableModal" data-bs-toggle="modal">Back to Table</button>
+                    <button class="btn btn-danger fw-bold px-4" onclick="showSuccessAndClose('strictSanctionsModal', 'Strict sanctions applied to David Mutiso successfully.')">Enforce Sanctions</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <!-- vvvvvvvvvvvvvvvvvvvvv -->
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Set today's date automatically in the Payout Date picker
+        document.addEventListener('DOMContentLoaded', (event) => {
+            const dateInput = document.getElementById('payoutDate');
+            if(dateInput) {
+                dateInput.valueAsDate = new Date();
+            }
+        });
+
+        function setSuccessMsg(msg) {
+            document.getElementById('successModalMessage').innerText = msg;
+        }
+
+        function showSuccessAndClose(closeModalId, msg) {
+            if(closeModalId !== 'none') {
+                const formModal = bootstrap.Modal.getInstance(document.getElementById(closeModalId));
+                if(formModal) formModal.hide();
+            }
+            // If paying individually from member details, hide details modal too
+            const detailsModal = bootstrap.Modal.getInstance(document.getElementById('memberDetailsModal'));
+            if(detailsModal && closeModalId === 'payIndividualModal') detailsModal.hide();
+
+            setSuccessMsg(msg);
+            const successModal = new bootstrap.Modal(document.getElementById('actionSuccessModal'));
+            successModal.show();
+        }
+    </script>
+</body>
+</html>

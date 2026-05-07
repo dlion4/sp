@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SACCOPay | BOSA & Share Capital</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+    <style>
+        /* MASTER CSS: Light Green Glassmorphic Theme */
+        :root {
+            --app-bg: #e8eee9;
+            --glass-bg: rgba(255, 255, 255, 0.65);
+            --glass-border: rgba(255, 255, 255, 0.9);
+            --glass-shadow: 0 8px 32px rgba(0, 150, 60, 0.05);
+            
+            --primary-green: #00b347; 
+            --primary-hover: #00993d;
+            --accent-green: #d1f2dd;
+            
+            --text-dark: #142e1d;
+            --text-muted: #5c7a67;
+            --text-light: #ffffff;
+            
+            --sidebar-width: 260px;
+        }
+
+        body {
+            background-color: var(--app-bg);
+            color: var(--text-dark);
+            font-family: 'Outfit', sans-serif;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 30%, rgba(0, 179, 71, 0.03) 0%, transparent 40%),
+                radial-gradient(circle at 90% 70%, rgba(0, 179, 71, 0.03) 0%, transparent 40%);
+            background-attachment: fixed;
+        }
+
+        /* UI Components */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: var(--glass-shadow);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(0, 150, 60, 0.08);
+        }
+
+        .text-primary-theme { color: var(--primary-green) !important; }
+        .bg-primary-theme { background-color: var(--primary-green) !important; color: white; }
+        
+        .btn-theme {
+            background-color: var(--primary-green);
+            color: white;
+            border-radius: 12px;
+            font-weight: 500;
+            padding: 10px 24px;
+            border: none;
+            transition: all 0.3s ease;
+        }
+        .btn-theme:hover { background-color: var(--primary-hover); color: white; transform: translateY(-1px); }
+        
+        .btn-glass {
+            background: rgba(255, 255, 255, 0.8);
+            color: var(--text-dark);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            font-weight: 500;
+            padding: 10px 24px;
+            transition: all 0.3s ease;
+        }
+        .btn-glass:hover { background: white; color: var(--primary-green); border-color: var(--primary-green); }
+
+        .icon-box {
+            width: 48px; height: 48px;
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem;
+        }
+        .icon-box.green { background: var(--accent-green); color: var(--primary-green); }
+
+        /* Layout */
+        #sidebar {
+            width: var(--sidebar-width);
+            position: fixed; top: 0; left: 0; height: 100vh;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--glass-border);
+            z-index: 1000;
+            padding: 20px;
+        }
+        
+        #main-content {
+            margin-left: var(--sidebar-width);
+            padding: 30px;
+            min-height: 100vh;
+        }
+
+        .nav-link {
+            color: var(--text-muted);
+            border-radius: 12px;
+            margin-bottom: 8px;
+            padding: 12px 16px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .nav-link:hover, .nav-link.active {
+            background: var(--accent-green);
+            color: var(--primary-green);
+        }
+
+        /* Progress Bars */
+        .progress-theme {
+            height: 10px;
+            background: rgba(0,0,0,0.05);
+            border-radius: 10px;
+            overflow: visible;
+        }
+        .progress-bar-theme {
+            background: var(--primary-green);
+            border-radius: 10px;
+            position: relative;
+        }
+
+        /* Form Controls */
+        .form-control, .form-select {
+            background: rgba(255,255,255,0.7);
+            border: 1px solid rgba(0,0,0,0.1);
+            border-radius: 12px;
+            padding: 12px 16px;
+        }
+        .form-control:focus, .form-select:focus {
+            background: #fff;
+            border-color: var(--primary-green);
+            box-shadow: 0 0 0 0.25rem rgba(0, 179, 71, 0.1);
+        }
+
+        /* Modals Glass effect */
+        .modal-content {
+            background: rgba(245, 248, 246, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(0, 179, 71, 0.2); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(0, 179, 71, 0.4); }
+    </style>
+</head>
+<body>
+
+    <nav id="sidebar" class="d-none d-lg-block shadow-sm">
+        <a href="#" class="d-flex align-items-center mb-5 text-decoration-none" style="color: var(--text-dark);">
+            <i class="bi bi-wallet2 fs-3 text-primary-theme me-2"></i>
+            <span class="fs-4 fw-bold">SACCO<span class="text-primary-theme">Pay</span></span>
+        </a>
+        <h6 class="text-uppercase text-muted fw-bold mb-3" style="font-size: 0.75rem; letter-spacing: 1px;">Member Dashboard</h6>
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#actionSuccessModal" onclick="setSuccessMsg('Navigating to Digital Wallet & FOSA...')"><i class="bi bi-wallet me-2"></i> Digital Wallet & FOSA</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link active" href="#"><i class="bi bi-piggy-bank me-2"></i> BOSA & Shares</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#actionSuccessModal" onclick="setSuccessMsg('Navigating to Loan Engine...')"><i class="bi bi-cash-stack me-2"></i> Loan Engine</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#actionSuccessModal" onclick="setSuccessMsg('Navigating to Dividends...')"><i class="bi bi-graph-up-arrow me-2"></i> Dividend Tracker</a>
+            </li>
+        </ul>
+    </nav>
+
+    <main id="main-content">
+        <header class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="fw-bold mb-0">Share Capital & Deposits (BOSA)</h3>
+                <p class="text-muted mb-0">Track your institutional shares, non-withdrawable deposits, and loan multipliers.</p>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-glass icon-box rounded-circle p-0" style="width: 40px; height: 40px;" data-bs-toggle="modal" data-bs-target="#notificationModal">
+                    <i class="bi bi-bell fs-5"></i>
+                </button>
+                <div class="glass-card px-3 py-2 d-flex align-items-center gap-2" style="border-radius: 50px; cursor: pointer;" data-bs-toggle="modal" data-bs-target="#profileModal">
+                    <img src="https://ui-avatars.com/api/?name=Member+User&background=00b347&color=fff" class="rounded-circle" width="32">
+                    <span class="fw-medium" style="font-size: 0.9rem;">Member Account</span>
+                    <i class="bi bi-chevron-down ms-1" style="font-size: 0.8rem;"></i>
+                </div>
+            </div>
+        </header>
+
+        <div class="row g-4 mb-4">
+            <div class="col-lg-3 col-md-6">
+                <div class="glass-card p-4 h-100 position-relative overflow-hidden">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="fw-bold text-muted small text-uppercase">Share Capital</span>
+                        <i class="bi bi-award text-primary-theme fs-4"></i>
+                    </div>
+                    <h3 class="fw-bold mb-1">KES 50,000</h3>
+                    <p class="text-muted small mb-3">Minimum Required: KES 30,000</p>
+                    <div class="progress-theme mb-2">
+                        <div class="progress-bar-theme" style="width: 100%;"></div>
+                    </div>
+                    <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill"><i class="bi bi-check-circle me-1"></i>Fully Paid</span>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <div class="glass-card p-4 h-100 position-relative overflow-hidden">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="fw-bold text-muted small text-uppercase">BOSA Deposits</span>
+                        <i class="bi bi-piggy-bank text-primary-theme fs-4"></i>
+                    </div>
+                    <h3 class="fw-bold mb-1">KES 450,200</h3>
+                    <p class="text-muted small mb-3">Non-withdrawable multiplier base</p>
+                    <div class="d-flex align-items-center text-primary-theme small fw-bold mt-auto pt-3">
+                        <i class="bi bi-arrow-up me-1"></i> +KES 15,000 this month
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <div class="glass-card p-4 h-100 position-relative overflow-hidden">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="fw-bold text-muted small text-uppercase">Welfare Fund</span>
+                        <i class="bi bi-heart-pulse text-danger opacity-75 fs-4"></i>
+                    </div>
+                    <h3 class="fw-bold mb-1">KES 12,000</h3>
+                    <p class="text-muted small mb-3">Benevolent Contributions</p>
+                    <div class="d-flex justify-content-between align-items-center mt-auto pt-3 border-top border-dark border-opacity-10">
+                        <span class="small text-muted">Monthly Status:</span>
+                        <span class="badge bg-success text-white rounded-pill">Up to date</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <div class="glass-card p-4 h-100 text-center d-flex flex-column justify-content-center" style="background: linear-gradient(135deg, rgba(255,255,255,0.8), rgba(212, 175, 55, 0.15)); border-color: rgba(212, 175, 55, 0.3);">
+                    <div class="icon-box mx-auto mb-2" style="background: rgba(212, 175, 55, 0.2); color: #b8860b;"><i class="bi bi-star-fill"></i></div>
+                    <h4 class="fw-bold text-dark mb-1">Gold Member</h4>
+                    <p class="text-muted small mb-3">Tier based on BOSA Deposits</p>
+                    <button class="btn btn-sm btn-glass text-dark w-100" data-bs-toggle="modal" data-bs-target="#tierModal">View Benefits</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            
+            <div class="col-lg-5">
+                <div class="glass-card p-4 h-100" style="background: rgba(0, 179, 71, 0.03); border: 1px dashed var(--primary-green);">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-calculator me-2 text-primary-theme"></i>Loan Eligibility Calculator</h5>
+                    <p class="text-muted small mb-4">Your SACCO allows borrowing up to <strong>3x</strong> or <strong>4x</strong> your BOSA deposits depending on the loan product.</p>
+                    
+                    <div class="p-3 mb-4 rounded-3" style="background: white;">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Current BOSA Deposits</span>
+                            <span class="fw-bold">KES 450,200</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Maximum Multiplier (Gold Tier)</span>
+                            <span class="fw-bold text-primary-theme">x 4.0</span>
+                        </div>
+                        <hr class="opacity-25">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-bold text-dark">Gross Eligibility</span>
+                            <h4 class="fw-bold text-dark mb-0">KES 1,800,800</h4>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-theme w-100 py-2 fs-5" data-bs-toggle="modal" data-bs-target="#calculatorModal">Interactive Calculator</button>
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="glass-card p-4 h-100">
+                    <h5 class="fw-bold mb-4">BOSA Operations</h5>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="glass-card p-3 text-center h-100" style="cursor: pointer;" data-bs-toggle="modal" data-bs-target="#topupModal">
+                                <div class="icon-box green mx-auto mb-2"><i class="bi bi-upload"></i></div>
+                                <h6 class="fw-bold mb-1">Top-up Portal</h6>
+                                <p class="text-muted small mb-0">Deposit via FOSA/M-Pesa</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="glass-card p-3 text-center h-100" style="cursor: pointer;" data-bs-toggle="modal" data-bs-target="#statementModal">
+                                <div class="icon-box green mx-auto mb-2"><i class="bi bi-file-earmark-pdf"></i></div>
+                                <h6 class="fw-bold mb-1">Statements</h6>
+                                <p class="text-muted small mb-0">Generate BOSA report</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="glass-card p-3 text-center h-100" style="cursor: pointer;" data-bs-toggle="modal" data-bs-target="#standingOrderModal">
+                                <div class="icon-box green mx-auto mb-2"><i class="bi bi-arrow-repeat"></i></div>
+                                <h6 class="fw-bold mb-1">Standing Orders</h6>
+                                <p class="text-muted small mb-0">Automate FOSA deductions</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 p-3 rounded-3 d-flex justify-content-between align-items-center" style="background: rgba(220, 53, 69, 0.1); border: 1px solid rgba(220, 53, 69, 0.2);">
+                        <div class="d-flex align-items-center gap-3">
+                            <i class="bi bi-exclamation-triangle-fill text-danger fs-4"></i>
+                            <div>
+                                <h6 class="fw-bold text-danger mb-0">Contribution Arrears Detected</h6>
+                                <small class="text-danger opacity-75">Missed monthly deposit for September 2025 (KES 5,000).</small>
+                            </div>
+                        </div>
+                        <button class="btn btn-sm btn-danger px-3 rounded-pill" data-bs-toggle="modal" data-bs-target="#arrearsModal">Clear Arrears</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            
+            <div class="col-lg-6">
+                <div class="glass-card p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="fw-bold mb-0">Guarantorship Liability</h5>
+                        <button class="btn btn-sm btn-glass" data-bs-toggle="modal" data-bs-target="#guarantorModal">Manage</button>
+                    </div>
+                    <p class="text-muted small mb-4">A portion of your BOSA deposits is committed as security for other members' loans. This limits your own maximum borrowing capacity.</p>
+                    
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="fw-medium small">Committed Deposits</span>
+                            <span class="fw-bold small text-danger">KES 120,000 / KES 450,200</span>
+                        </div>
+                        <div class="progress-theme">
+                            <div class="progress-bar-theme bg-danger" style="width: 26%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-borderless table-sm align-middle mb-0">
+                            <thead class="text-muted border-bottom">
+                                <tr>
+                                    <th>Member Guaranteed</th>
+                                    <th>Loan Type</th>
+                                    <th class="text-end">My Liability</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="fw-medium">John Kamau <small class="text-muted d-block">Mbr: 00412</small></td>
+                                    <td>Normal Dev Loan</td>
+                                    <td class="text-end fw-bold">KES 80,000</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-medium">Sarah Omondi <small class="text-muted d-block">Mbr: 01889</small></td>
+                                    <td>Emergency Loan</td>
+                                    <td class="text-end fw-bold">KES 40,000</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="glass-card p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0">Dividends & Interest Earned</h5>
+                        <span class="badge bg-success-subtle text-success">Y25 Rate: 12.5%</span>
+                    </div>
+                    
+                    <div class="d-flex align-items-end justify-content-between mt-4 mb-2" style="height: 120px; border-bottom: 1px solid var(--glass-border);">
+                        <div class="d-flex flex-column align-items-center" style="width: 20%;" data-bs-toggle="tooltip" title="2023: KES 32,000">
+                            <div style="height: 60%; width: 30px; background: rgba(0, 179, 71, 0.4); border-radius: 4px 4px 0 0;"></div>
+                            <small class="text-muted mt-2 fw-bold">2023</small>
+                        </div>
+                        <div class="d-flex flex-column align-items-center" style="width: 20%;" data-bs-toggle="tooltip" title="2024: KES 45,500">
+                            <div style="height: 85%; width: 30px; background: rgba(0, 179, 71, 0.7); border-radius: 4px 4px 0 0;"></div>
+                            <small class="text-muted mt-2 fw-bold">2024</small>
+                        </div>
+                        <div class="d-flex flex-column align-items-center" style="width: 20%;" data-bs-toggle="tooltip" title="2025: KES 56,275">
+                            <div style="height: 100%; width: 30px; background: var(--primary-green); border-radius: 4px 4px 0 0; position: relative;">
+                                <div class="badge bg-dark position-absolute top-0 start-50 translate-middle-x" style="margin-top: -10px; font-size: 0.6rem;">+23%</div>
+                            </div>
+                            <small class="text-muted mt-2 fw-bold">2025</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card p-4 d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="icon-box" style="background: rgba(255,255,255,0.5);"><i class="bi bi-people-fill text-muted"></i></div>
+                        <div>
+                            <h6 class="fw-bold mb-0">Next of Kin Details</h6>
+                            <small class="text-muted">Currently assigned to: <span class="fw-bold">Mary N. (Spouse)</span></small>
+                        </div>
+                    </div>
+                    <button class="btn btn-sm btn-glass" data-bs-toggle="modal" data-bs-target="#kinModal">Update</button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <div class="modal fade" id="topupModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold">BOSA Top-up Portal</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form onsubmit="event.preventDefault(); showSuccessAndClose('topupModal', 'Top-up initiated successfully. Funds will reflect instantly.');">
+                        <div class="mb-3">
+                            <label class="fw-medium mb-2">Fund Destination</label>
+                            <select class="form-select">
+                                <option>Main Non-Withdrawable Deposits</option>
+                                <option>Share Capital</option>
+                                <option>Benevolent / Welfare Fund</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="fw-medium mb-2">Payment Source</label>
+                            <select class="form-select">
+                                <option>My FOSA Account (Available: KES 124,500)</option>
+                                <option>M-Pesa Express (STK Push)</option>
+                            </select>
+                        </div>
+                        <div class="mb-4">
+                            <label class="fw-medium mb-2">Amount (KES)</label>
+                            <input type="number" class="form-control form-control-lg" required placeholder="0.00">
+                        </div>
+                        <button type="submit" class="btn btn-theme w-100 py-2">Process Top-up</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="calculatorModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold">Custom Loan Eligibility</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form onsubmit="event.preventDefault(); showSuccessAndClose('calculatorModal', 'Calculation complete. Proceeding to Loan Engine (Simulated).');">
+                        <div class="mb-3">
+                            <label class="fw-medium mb-2">Select Loan Product Type</label>
+                            <select class="form-select">
+                                <option>Development Loan (x4 Multiplier, 48 Months)</option>
+                                <option>Emergency Loan (x3 Multiplier, 12 Months)</option>
+                                <option>School Fees Loan (x3 Multiplier, 12 Months)</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="fw-medium mb-2">Desired Loan Amount (KES)</label>
+                            <input type="number" class="form-control" value="1000000">
+                            <small class="text-success mt-1 d-block"><i class="bi bi-check-circle me-1"></i>Within your KES 1.8M gross limit</small>
+                        </div>
+                        <div class="p-3 mb-4 rounded-3" style="background: rgba(0,0,0,0.03); border: 1px dashed var(--glass-border);">
+                            <small class="text-muted d-block mb-1">Required Guarantors (approx)</small>
+                            <span class="fw-bold">3 Members</span>
+                            <hr class="my-2 opacity-10">
+                            <small class="text-muted d-block mb-1">Estimated Monthly Repayment</small>
+                            <span class="fw-bold text-dark">KES 26,500</span>
+                        </div>
+                        <button type="submit" class="btn btn-theme w-100 py-2">Apply for this Loan</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="statementModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content p-4">
+                <h5 class="fw-bold mb-3">Generate BOSA Statement</h5>
+                <form onsubmit="event.preventDefault(); showSuccessAndClose('statementModal', 'BOSA Statement downloaded securely to your device.');">
+                    <label class="fw-medium mb-2 small">Start Date</label>
+                    <input type="date" class="form-control mb-2" required>
+                    <label class="fw-medium mb-2 small">End Date</label>
+                    <input type="date" class="form-control mb-4" required>
+                    <button type="submit" class="btn btn-theme w-100"><i class="bi bi-download me-2"></i>Download PDF</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="standingOrderModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content p-4">
+                <h5 class="fw-bold mb-1">Setup Standing Order</h5>
+                <p class="text-muted small mb-4">Automate monthly deductions from FOSA to BOSA.</p>
+                <form onsubmit="event.preventDefault(); showSuccessAndClose('standingOrderModal', 'Standing order mandate created. Takes effect on the 5th.');">
+                    <div class="mb-3">
+                        <label class="fw-medium mb-2 small">Monthly BOSA Contribution</label>
+                        <input type="number" class="form-control" placeholder="Min KES 3,000" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="fw-medium mb-2 small">Execution Date</label>
+                        <select class="form-select">
+                            <option>1st of every month</option>
+                            <option>5th of every month</option>
+                            <option>Last day of the month</option>
+                        </select>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-glass flex-grow-1" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-theme flex-grow-1">Save Mandate</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="arrearsModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content p-4 text-center">
+                <i class="bi bi-exclamation-triangle text-danger fs-1 mb-2"></i>
+                <h5 class="fw-bold">Clear Arrears</h5>
+                <p class="text-muted small mb-4">You have a pending penalty/arrear of <strong>KES 5,000</strong>. Clear via FOSA account now?</p>
+                <button class="btn btn-danger w-100 mb-2" onclick="showSuccessAndClose('arrearsModal', 'Arrears cleared successfully. Account updated.')">Pay KES 5,000 from FOSA</button>
+                <button class="btn btn-glass w-100" data-bs-dismiss="modal">Later</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="guarantorModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="fw-bold mb-0">Manage Guarantorships</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="alert alert-warning border-0 small bg-warning bg-opacity-10" role="alert">
+                    <i class="bi bi-info-circle-fill me-2"></i> You cannot withdraw BOSA deposits below your committed guarantor liability (KES 120,000).
+                </div>
+                
+                <h6 class="fw-bold mt-4 mb-3">Active Guarantees</h6>
+                <div class="glass-card p-3 mb-3 d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="fw-bold mb-0">John Kamau (Dev Loan)</h6>
+                        <small class="text-muted">Loan Status: Active | Serving</small>
+                    </div>
+                    <div class="text-end">
+                        <h6 class="fw-bold text-danger mb-0">KES 80,000</h6>
+                        <button class="btn btn-link text-muted p-0 small" onclick="event.preventDefault(); showSuccessAndClose('guarantorModal', 'Request sent to member to find replacement guarantor.');">Request Replacement</button>
+                    </div>
+                </div>
+
+                <div class="glass-card p-3 mb-4 d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="fw-bold mb-0">Sarah Omondi (Emergency Loan)</h6>
+                        <small class="text-muted">Loan Status: Paid Off</small>
+                    </div>
+                    <div class="text-end">
+                        <h6 class="fw-bold text-success mb-0">KES 0.00</h6>
+                        <button class="btn btn-sm btn-outline-success rounded-pill" onclick="event.preventDefault(); showSuccessAndClose('guarantorModal', 'Deposits successfully freed from this cleared loan.');">Release Deposits</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="kinModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content p-4">
+                <h5 class="fw-bold mb-4">Update Next of Kin</h5>
+                <form onsubmit="event.preventDefault(); showSuccessAndClose('kinModal', 'Next of Kin nomination updated. Subject to SACCO admin review.');">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="fw-medium mb-2 small">Full Name</label>
+                            <input type="text" class="form-control" value="Mary N." required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="fw-medium mb-2 small">Relationship</label>
+                            <select class="form-select">
+                                <option selected>Spouse</option>
+                                <option>Child</option>
+                                <option>Sibling</option>
+                                <option>Parent</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="fw-medium mb-2 small">Allocation %</label>
+                            <input type="number" class="form-control" value="100" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="fw-medium mb-2 small">Phone Number</label>
+                            <input type="text" class="form-control" value="0712XXXXXX" required>
+                        </div>
+                    </div>
+                    <div class="mt-4 text-end">
+                        <button type="button" class="btn btn-glass" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-theme ms-2">Save Nomination</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="tierModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content p-4 text-center">
+                <div class="icon-box mx-auto mb-3" style="background: rgba(212, 175, 55, 0.2); color: #b8860b; width: 60px; height:60px; font-size:2rem;"><i class="bi bi-star-fill"></i></div>
+                <h4 class="fw-bold text-dark mb-1">Gold Tier</h4>
+                <p class="text-muted small mb-4">Achieved by holding BOSA deposits above KES 250,000.</p>
+                <ul class="list-unstyled text-start small mb-4">
+                    <li class="mb-2"><i class="bi bi-check-circle-fill text-primary-theme me-2"></i>x4 Loan Multiplier</li>
+                    <li class="mb-2"><i class="bi bi-check-circle-fill text-primary-theme me-2"></i>Priority Loan Processing</li>
+                    <li><i class="bi bi-check-circle-fill text-primary-theme me-2"></i>Lower FOSA withdrawal fees</li>
+                </ul>
+                <button class="btn btn-glass w-100" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="profileModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-sm"><div class="modal-content p-4 text-center"><img src="https://ui-avatars.com/api/?name=Member+User&background=00b347&color=fff" class="rounded-circle mx-auto mb-3" width="64"><h5 class="fw-bold mb-1">Member User</h5><p class="text-muted small mb-3">Member ID: 098765</p><button class="btn btn-glass w-100 mb-2" onclick="showSuccessAndClose('profileModal', 'Opening profile settings...')">Settings</button><button class="btn btn-danger w-100" onclick="showSuccessAndClose('profileModal', 'Successfully logged out.')">Logout</button></div></div></div>
+    
+    <div class="modal fade" id="notificationModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-sm"><div class="modal-content p-4"><h5 class="fw-bold mb-3"><i class="bi bi-bell text-primary-theme me-2"></i>Notifications</h5><p class="small text-muted border-bottom pb-2">Your Share Capital is fully paid.<br><em>2 days ago</em></p><p class="small text-muted mb-0">Dividends credited to FOSA.<br><em>1 week ago</em></p></div></div></div>
+
+    <div class="modal fade" id="actionSuccessModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content border-0 text-center p-4">
+                <div class="icon-box green mx-auto mb-3 rounded-circle" style="width:60px; height:60px; font-size:2rem;">
+                    <i class="bi bi-check-lg"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Success</h5>
+                <p class="text-muted small" id="successModalMessage">Action completed successfully.</p>
+                <button type="button" class="btn btn-theme mt-2" data-bs-dismiss="modal">Okay</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Initialize tooltips (for the dividend chart)
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl)
+        })
+
+        // UI Helper Functions to prevent dead ends
+        function setSuccessMsg(msg) {
+            document.getElementById('successModalMessage').innerText = msg;
+        }
+
+        function showSuccessAndClose(closeModalId, msg) {
+            // Hide the active form modal
+            const formModal = bootstrap.Modal.getInstance(document.getElementById(closeModalId));
+            if(formModal) formModal.hide();
+            
+            // Set message and show success modal
+            setSuccessMsg(msg);
+            const successModal = new bootstrap.Modal(document.getElementById('actionSuccessModal'));
+            successModal.show();
+        }
+    </script>
+</body>
+</html>

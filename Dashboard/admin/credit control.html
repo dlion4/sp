@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SACCOPay Admin | Credit Control & Recovery</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+    <style>
+        /* MASTER CSS: Light Green Glassmorphic Theme (Admin Variant) */
+        :root {
+            --app-bg: #e8eee9;
+            --glass-bg: rgba(255, 255, 255, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.9);
+            --glass-shadow: 0 8px 32px rgba(0, 150, 60, 0.05);
+            
+            --primary-green: #00b347; 
+            --primary-hover: #00993d;
+            --accent-green: #d1f2dd;
+            
+            --text-dark: #142e1d;
+            --text-muted: #5c7a67;
+            --text-light: #ffffff;
+            
+            --sidebar-width: 280px;
+        }
+
+        body {
+            background-color: var(--app-bg);
+            color: var(--text-dark);
+            font-family: 'Outfit', sans-serif;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 5% 5%, rgba(0, 179, 71, 0.04) 0%, transparent 40%),
+                radial-gradient(circle at 95% 95%, rgba(0, 179, 71, 0.04) 0%, transparent 40%);
+            background-attachment: fixed;
+        }
+
+        /* UI Components */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: var(--glass-shadow);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(0, 150, 60, 0.08);
+        }
+
+        .text-primary-theme { color: var(--primary-green) !important; }
+        .bg-primary-theme { background-color: var(--primary-green) !important; color: white; }
+        
+        .btn-theme {
+            background-color: var(--primary-green);
+            color: white;
+            border-radius: 12px;
+            font-weight: 600;
+            padding: 10px 24px;
+            border: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 179, 71, 0.2);
+        }
+        .btn-theme:hover { background-color: var(--primary-hover); color: white; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0, 179, 71, 0.3); }
+        
+        .btn-glass {
+            background: rgba(255, 255, 255, 0.9);
+            color: var(--text-dark);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            font-weight: 600;
+            padding: 10px 24px;
+            transition: all 0.3s ease;
+        }
+        .btn-glass:hover { background: white; color: var(--primary-green); border-color: var(--primary-green); }
+
+        .icon-box {
+            width: 48px; height: 48px;
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem;
+        }
+        .icon-box.green { background: var(--accent-green); color: var(--primary-green); }
+        .icon-box.purple { background: rgba(111,66,193,0.1); color: #6f42c1; }
+        .icon-box.warning { background: rgba(255,193,7,0.1); color: #ffc107; }
+        .icon-box.danger { background: rgba(220,53,69,0.1); color: #dc3545; }
+        .icon-box.dark { background: rgba(0,0,0,0.05); color: #333; }
+
+        /* Layout */
+        #sidebar {
+            width: var(--sidebar-width);
+            position: fixed; top: 0; left: 0; height: 100vh;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--glass-border);
+            z-index: 1000;
+            padding: 20px 0;
+            display: flex; flex-direction: column;
+        }
+        
+        #main-content {
+            margin-left: var(--sidebar-width);
+            padding: 30px;
+            min-height: 100vh;
+        }
+
+        .nav-link-sb {
+            color: var(--text-muted);
+            border-radius: 0 20px 20px 0;
+            margin-bottom: 4px;
+            padding: 12px 24px;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: flex; align-items: center; gap: 12px;
+            text-decoration: none;
+            margin-right: 20px;
+        }
+        .nav-link-sb:hover, .nav-link-sb.active {
+            background: var(--accent-green);
+            color: var(--primary-green);
+            border-left: 4px solid var(--primary-green);
+        }
+
+        /* Forms & Progress */
+        .form-control, .form-select { background: rgba(255,255,255,0.8); border: 1px solid rgba(0,0,0,0.1); border-radius: 12px; padding: 10px 16px; font-weight: 500;}
+        .form-control:focus, .form-select:focus { background: #fff; border-color: var(--primary-green); box-shadow: 0 0 0 0.25rem rgba(0, 179, 71, 0.1); }
+        .progress-theme { height: 8px; background: rgba(0,0,0,0.05); border-radius: 8px; overflow: visible;}
+        .progress-bar-theme { background: var(--primary-green); border-radius: 8px; position: relative;}
+
+        /* Modals */
+        .modal-content { background: rgba(245, 248, 246, 0.98); backdrop-filter: blur(25px); border: 1px solid var(--glass-border); border-radius: 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.1); }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(0, 179, 71, 0.2); border-radius: 10px; }
+
+        /* Risk Badges */
+        .risk-watch { background-color: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
+        .risk-substandard { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .risk-doubtful { background-color: #dc3545; color: #fff; border: 1px solid #dc3545; }
+        .risk-loss { background-color: #343a40; color: #fff; border: 1px solid #343a40; }
+    </style>
+</head>
+<body>
+
+    <nav id="sidebar" class="d-none d-lg-flex shadow-sm">
+        <div class="px-4 mb-4">
+            <a href="#" class="d-flex align-items-center text-decoration-none" style="color: var(--text-dark);">
+                <i class="bi bi-shield-lock-fill fs-2 text-primary-theme me-2"></i>
+                <div class="d-flex flex-column">
+                    <span class="fs-5 fw-bold" style="line-height: 1;">Admin Portal</span>
+                    <span class="small text-muted fw-bold" style="font-size: 0.7rem;">SACCOPay Multi-Tenant</span>
+                </div>
+            </a>
+        </div>
+
+        <div class="px-4 mb-4">
+            <div class="p-3 rounded-3 border bg-white shadow-sm">
+                <small class="text-muted d-block mb-1" style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase;">Active Workspace</small>
+                <div class="d-flex justify-content-between align-items-center">
+                    <h6 class="fw-black mb-0 text-dark" style="font-weight: 900;">RONGO SACCO LTD</h6>
+                </div>
+            </div>
+        </div>
+
+        <h6 class="text-uppercase text-muted fw-bold px-4 mb-2 mt-2" style="font-size: 0.7rem; letter-spacing: 1px;">Command & Config</h6>
+        <div class="flex-grow-1 overflow-auto">
+            <a class="nav-link-sb" href="#" onclick="showSuccessAndClose('none', 'Navigating to CRM...')"><i class="bi bi-people fs-5"></i> Membership Admin</a>
+            <a class="nav-link-sb" href="#" onclick="showSuccessAndClose('none', 'Navigating to Loan Appraisals...')"><i class="bi bi-bank fs-5"></i> Appraisals & Loans</a>
+            <a class="nav-link-sb active" href="#"><i class="bi bi-shield-exclamation fs-5"></i> Credit & Recovery</a>
+            <a class="nav-link-sb" href="#" onclick="showSuccessAndClose('none', 'Navigating to Billing...')"><i class="bi bi-diagram-3 fs-5"></i> Billing & Deductions</a>
+            <a class="nav-link-sb" href="#" onclick="showSuccessAndClose('none', 'Navigating to Compliance...')"><i class="bi bi-file-earmark-check fs-5"></i> SASRA Compliance</a>
+        </div>
+        
+        <div class="px-4 mt-auto">
+            <button class="btn btn-outline-danger w-100 fw-bold" onclick="showSuccessAndClose('none', 'Admin securely logged out.')"><i class="bi bi-box-arrow-left me-2"></i>Exit Portal</button>
+        </div>
+    </nav>
+
+    <main id="main-content">
+        <header class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="fw-bold mb-0">Credit Control & Recovery</h2>
+                <p class="text-muted mb-0">Manage NPLs, Dunning Letters, Rescheduling, and Auctioneer pipelines.</p>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-dark fw-bold" data-bs-toggle="modal" data-bs-target="#provisioningModal"><i class="bi bi-file-earmark-spreadsheet me-2"></i>SASRA Provisioning Report</button>
+                <div style="width: 1px; height: 30px; background: var(--glass-border);"></div>
+                <div class="glass-card px-3 py-2 d-flex align-items-center gap-2" style="border-radius: 50px;">
+                    <img src="https://ui-avatars.com/api/?name=Recovery+Admin&background=dc3545&color=fff" class="rounded-circle" width="35">
+                    <div class="d-flex flex-column lh-1">
+                        <span class="fw-bold text-dark" style="font-size: 0.9rem;">Recovery Admin</span>
+                        <span class="text-muted fw-medium" style="font-size: 0.7rem;">Rongo SACCO</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="row g-4 mb-4">
+            <div class="col-lg-3 col-md-6">
+                <div class="glass-card p-4 h-100 position-relative border-danger overflow-hidden" style="border-width: 2px; background: linear-gradient(135deg, rgba(220,53,69,0.05), transparent);">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="fw-bold text-danger small text-uppercase">NPL Portfolio (>30 Days)</span>
+                        <div class="icon-box danger" style="width: 35px; height: 35px;"><i class="bi bi-graph-down-arrow"></i></div>
+                    </div>
+                    <h3 class="fw-bold mb-1 text-danger">KES 4.2M</h3>
+                    <p class="text-danger small opacity-75 mb-0 mt-1">4.2% PAR Ratio (Limit: 5%)</p>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <div class="glass-card p-4 h-100 position-relative border-primary" style="border-width: 2px;">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="fw-bold text-muted small text-uppercase">Recovered (MTD)</span>
+                        <div class="icon-box green" style="width: 35px; height: 35px;"><i class="bi bi-cash-stack"></i></div>
+                    </div>
+                    <h3 class="fw-bold mb-1 text-dark">KES 850,000</h3>
+                    <p class="text-success fw-bold small mb-0 mt-1"><i class="bi bi-arrow-up-right me-1"></i>Via Guaranator Attachments</p>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="glass-card p-4 h-100">
+                    <h6 class="fw-bold mb-3 text-muted small text-uppercase"><i class="bi bi-bar-chart-steps me-2"></i>SASRA Arrears Aging Summary</h6>
+                    <div class="row text-center align-items-end" style="height: 60px;">
+                        <div class="col-3 border-end">
+                            <h4 class="fw-bold text-warning mb-0">12</h4>
+                            <span class="badge risk-watch small">Watch (1-30)</span>
+                        </div>
+                        <div class="col-3 border-end">
+                            <h4 class="fw-bold text-danger mb-0 opacity-75">5</h4>
+                            <span class="badge risk-substandard small">Substd (31-90)</span>
+                        </div>
+                        <div class="col-3 border-end">
+                            <h4 class="fw-bold text-danger mb-0">2</h4>
+                            <span class="badge risk-doubtful small">Doubtful (91-180)</span>
+                        </div>
+                        <div class="col-3">
+                            <h4 class="fw-bold text-dark mb-0">1</h4>
+                            <span class="badge risk-loss small">Loss (>180)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-card p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h5 class="fw-bold mb-1"><i class="bi bi-list-columns-reverse text-primary-theme me-2"></i>Non-Performing Loans (NPL) Tracker</h5>
+                    <p class="text-muted small mb-0">Accounts exceeding 30 days past due. Prioritize interventions based on SASRA Risk Bands.</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <input type="text" class="form-control form-control-sm" placeholder="Search Member or Loan ID..." style="width: 250px;">
+                    <button class="btn btn-sm btn-glass"><i class="bi bi-filter"></i></button>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 bg-white border rounded-3 overflow-hidden">
+                    <thead class="table-light text-muted small">
+                        <tr>
+                            <th>Defaulter Name</th>
+                            <th>Loan Product & ID</th>
+                            <th>Days Late</th>
+                            <th>Arrears Amount</th>
+                            <th>Risk Band</th>
+                            <th class="text-end">Recovery Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="fw-bold text-dark">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="icon-box dark" style="width: 32px; height: 32px; font-size: 1rem;"><i class="bi bi-person"></i></div>
+                                    <div class="lh-sm">Peter Ochieng<br><small class="text-muted fw-normal">01992</small></div>
+                                </div>
+                            </td>
+                            <td>Emergency <span class="text-muted small d-block">L-9982</span></td>
+                            <td class="fw-bold text-warning">45 Days</td>
+                            <td class="fw-bold">KES 28,500</td>
+                            <td><span class="badge risk-watch px-3">Watch</span></td>
+                            <td class="text-end">
+                                <button class="btn btn-sm btn-outline-dark" data-bs-toggle="modal" data-bs-target="#contactModal" onclick="setContext('Peter Ochieng', 'KES 28,500')"><i class="bi bi-telephone-plus me-1"></i>Log Call</button>
+                                <button class="btn btn-sm btn-theme ms-1" data-bs-toggle="modal" data-bs-target="#dunningModal" onclick="setContext('Peter Ochieng', 'KES 28,500')"><i class="bi bi-envelope-exclamation me-1"></i>Demand Notice</button>
+                            </td>
+                        </tr>
+
+                        <tr style="background: rgba(220,53,69,0.03);">
+                            <td class="fw-bold text-dark">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="icon-box danger" style="width: 32px; height: 32px; font-size: 1rem;"><i class="bi bi-person"></i></div>
+                                    <div class="lh-sm">James Mboya<br><small class="text-muted fw-normal">05112</small></div>
+                                </div>
+                            </td>
+                            <td>Development <span class="text-muted small d-block">L-4412</span></td>
+                            <td class="fw-bold text-danger">80 Days</td>
+                            <td class="fw-bold text-danger">KES 142,000</td>
+                            <td><span class="badge risk-substandard px-3">Substandard</span></td>
+                            <td class="text-end dropdown">
+                                <button class="btn btn-sm btn-danger dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    Intervene
+                                </button>
+                                <ul class="dropdown-menu shadow-sm border-0">
+                                    <li><a class="dropdown-item small" href="#" data-bs-toggle="modal" data-bs-target="#guarantorAttachModal" onclick="setContext('James Mboya', 'KES 142,000')"><i class="bi bi-people-fill text-danger me-2"></i>Attach Guarantors</a></li>
+                                    <li><a class="dropdown-item small" href="#" data-bs-toggle="modal" data-bs-target="#rescheduleModal" onclick="setContext('James Mboya', 'KES 142,000')"><i class="bi bi-calendar-range text-primary me-2"></i>Reschedule Loan</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item small" href="#" data-bs-toggle="modal" data-bs-target="#penaltyModal"><i class="bi bi-exclamation-triangle text-warning me-2"></i>Apply Manual Penalty</a></li>
+                                </ul>
+                            </td>
+                        </tr>
+
+                        <tr style="background: rgba(0,0,0,0.03);">
+                            <td class="fw-bold text-dark">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="icon-box dark" style="width: 32px; height: 32px; font-size: 1rem;"><i class="bi bi-person-x"></i></div>
+                                    <div class="lh-sm text-muted">Alice Wangari<br><small class="fw-normal">02211</small></div>
+                                </div>
+                            </td>
+                            <td>Asset Finance <span class="text-muted small d-block">L-1123</span></td>
+                            <td class="fw-bold text-dark">210 Days</td>
+                            <td class="fw-bold text-dark">KES 850,000</td>
+                            <td><span class="badge risk-loss px-3">Doubtful</span></td>
+                            <td class="text-end dropdown">
+                                <button class="btn btn-sm btn-dark dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    Extreme Actions
+                                </button>
+                                <ul class="dropdown-menu shadow-sm border-0">
+                                    <li><a class="dropdown-item small" href="#" data-bs-toggle="modal" data-bs-target="#agencyModal" onclick="setContext('Alice Wangari', 'KES 850,000')"><i class="bi bi-hammer text-danger me-2"></i>Forward to Auctioneer</a></li>
+                                    <li><a class="dropdown-item small" href="#" data-bs-toggle="modal" data-bs-target="#writeoffModal"><i class="bi bi-x-octagon-fill text-dark me-2"></i>Initiate Bad Debt Write-off</a></li>
+                                </ul>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            
+            <div class="col-lg-6">
+                <div class="glass-card p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="fw-bold mb-0"><i class="bi bi-envelope-paper text-primary-theme me-2"></i>Bulk Dunning Letters (SMS)</h5>
+                        <span class="badge bg-primary-subtle text-primary">Automated Engine</span>
+                    </div>
+                    <p class="text-muted small mb-4">Statutory notices required before escalating to guarantor attachment or CRB listing.</p>
+
+                    <div class="bg-white p-3 rounded-3 shadow-sm border mb-3 d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="fw-bold text-dark mb-1" style="font-size: 0.9rem;">1st Notice (15 Days Late)</h6>
+                            <small class="text-muted">Target: 45 Members</small>
+                        </div>
+                        <button class="btn btn-sm btn-outline-dark fw-bold" onclick="showSuccessAndClose('none', 'Bulk 1st Notices dispatched via Africa\'s Talking SMS.')">Send Batch</button>
+                    </div>
+
+                    <div class="bg-white p-3 rounded-3 shadow-sm border mb-3 d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="fw-bold text-dark mb-1" style="font-size: 0.9rem;">2nd Notice (30 Days Late)</h6>
+                            <small class="text-muted">Target: 12 Members</small>
+                        </div>
+                        <button class="btn btn-sm btn-outline-warning text-dark fw-bold" onclick="showSuccessAndClose('none', 'Bulk 2nd Notices dispatched. Members marked as Watch category.')">Send Batch</button>
+                    </div>
+
+                    <div class="bg-white p-3 rounded-3 shadow-sm border border-danger d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="fw-bold text-danger mb-1" style="font-size: 0.9rem;">Final Demand (60 Days Late)</h6>
+                            <small class="text-muted">Target: 5 Members (Warns Guarantors)</small>
+                        </div>
+                        <button class="btn btn-sm btn-danger fw-bold" onclick="showSuccessAndClose('none', 'Final Demands dispatched. CRB Warning attached.')">Send Final</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="glass-card p-4 h-100 position-relative border-danger" style="border-width: 2px; background: linear-gradient(135deg, rgba(220,53,69,0.05), transparent);">
+                    <div class="d-flex justify-content-between align-items-center mb-3 border-bottom border-danger pb-3">
+                        <h5 class="fw-bold text-danger mb-0"><i class="bi bi-people-fill me-2"></i>Guarantor Attachment Engine</h5>
+                        <button class="btn btn-sm btn-danger fw-bold" data-bs-toggle="modal" data-bs-target="#guarantorAttachModal"><i class="bi bi-lightning-charge-fill me-1"></i>Run Attachment</button>
+                    </div>
+                    <p class="text-dark small mb-3 fw-medium">The most effective recovery tool for SACCOs. Recover unpaid arrears directly from the BOSA deposits of the members who guaranteed the defaulted loan.</p>
+                    
+                    <div class="p-3 bg-white rounded-3 shadow-sm border mb-3">
+                        <h6 class="fw-bold text-dark small mb-2">Legal Pre-requisites Checklist:</h6>
+                        <ul class="list-unstyled small text-muted mb-0">
+                            <li class="mb-1"><i class="bi bi-check-circle-fill text-success me-2"></i>Final Demand Notice expired (14 Days).</li>
+                            <li class="mb-1"><i class="bi bi-check-circle-fill text-success me-2"></i>Guarantors notified of impending attachment.</li>
+                            <li><i class="bi bi-check-circle-fill text-success me-2"></i>Default > 90 Days (Substandard/Doubtful).</li>
+                        </ul>
+                    </div>
+                    <small class="text-danger fw-bold fst-italic"><i class="bi bi-info-circle me-1"></i>Use this tool only when all communication efforts have failed.</small>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <div class="modal fade" id="dunningModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-dark"><i class="bi bi-envelope-exclamation text-warning me-2"></i>Send Demand Notice</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4 bg-light">
+                    <form onsubmit="event.preventDefault(); showSuccessAndClose('dunningModal', 'Statutory Demand Notice sent to defaulter via SMS and Email.');">
+                        <div class="mb-3">
+                            <label class="fw-medium mb-1 small">Defaulter</label>
+                            <input type="text" class="form-control fw-bold" id="dunName" disabled>
+                        </div>
+                        <div class="mb-3">
+                            <label class="fw-medium mb-1 small">Arrears Amount</label>
+                            <input type="text" class="form-control fw-bold text-danger" id="dunAmount" disabled>
+                        </div>
+                        <div class="mb-4">
+                            <label class="fw-medium mb-1 small">Notice Level</label>
+                            <select class="form-select border-warning" required>
+                                <option>1st Notice (Friendly Reminder)</option>
+                                <option>2nd Notice (Firm Reminder)</option>
+                                <option class="text-danger fw-bold">Final Demand (CRB & Guarantor Warning)</option>
+                            </select>
+                        </div>
+                        <div class="bg-white p-3 border rounded-3 mb-4 small text-muted font-monospace">
+                            "Dear Member, your loan is currently in arrears of [Amount]. Please clear this within 7 days to avoid penalties and negative listing."
+                        </div>
+                        <button type="submit" class="btn btn-warning w-100 fw-bold">Dispatch Notice</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="guarantorAttachModal" tabindex="-1" data-bs-backdrop="static">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content border-danger" style="border-width: 2px;">
+                <div class="modal-header border-0 pb-0 flex-column align-items-start bg-danger bg-opacity-10">
+                    <div class="d-flex justify-content-between w-100 align-items-center mb-2">
+                        <h4 class="fw-bold mb-0 text-danger"><i class="bi bi-lightning-charge-fill me-2"></i>Guarantor Attachment Execution</h4>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <p class="text-dark small mb-3">You are about to recover <strong id="gaAmount">KES 142,000</strong> from the deposits of the members who guaranteed <strong id="gaName">James Mboya</strong>.</p>
+                </div>
+                
+                <div class="modal-body p-4 bg-white">
+                    <h6 class="fw-bold border-bottom pb-2 mb-3">Prorated Attachment Schedule</h6>
+                    <div class="table-responsive mb-4">
+                        <table class="table table-sm table-bordered align-middle small text-center">
+                            <thead class="table-light text-muted">
+                                <tr><th>Guarantor Name</th><th>Committed Liability</th><th>Prorated Recovery Share</th><th>Action</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="fw-medium text-start">Jane Ndungu (09211)</td>
+                                    <td>KES 200,000</td>
+                                    <td class="fw-bold text-danger">- KES 71,000</td>
+                                    <td><span class="badge bg-success">Sufficient Deposits</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-medium text-start">Peter Ochieng (08812)</td>
+                                    <td>KES 200,000</td>
+                                    <td class="fw-bold text-danger">- KES 71,000</td>
+                                    <td><span class="badge bg-success">Sufficient Deposits</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <form onsubmit="event.preventDefault(); showSuccessAndClose('guarantorAttachModal', 'CRITICAL SUCCESS: KES 142,000 recovered from guarantors. Loan marked as settled. Guarantors notified via SMS.');">
+                        <div class="form-check mb-4 bg-light p-3 rounded-3 border">
+                            <input class="form-check-input border-danger ms-1 me-2 mt-1" type="checkbox" id="attachConfirm" required>
+                            <label class="form-check-label small fw-bold text-dark" for="attachConfirm">
+                                I confirm that all legal notices have been served. I authorize the system to deduct these funds from the guarantors' BOSA deposits and offset James Mboya's loan balance.
+                            </label>
+                        </div>
+                        <div class="d-flex justify-content-end gap-2">
+                            <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-danger px-5 fw-bold">Execute Attachment</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="rescheduleModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-primary-theme"><i class="bi bi-calendar-range me-2"></i>Loan Rescheduling</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4 bg-light">
+                    <p class="text-muted small mb-4">Restructure the loan to make monthly installments affordable for the member. This will increase the loan tenure.</p>
+                    <form onsubmit="event.preventDefault(); showSuccessAndClose('rescheduleModal', 'Loan successfully rescheduled. New amortization schedule generated.');">
+                        <div class="mb-3">
+                            <label class="fw-medium mb-1 small">Current Outstanding</label>
+                            <input type="text" class="form-control fw-bold" id="resAmount" disabled>
+                        </div>
+                        <div class="mb-3">
+                            <label class="fw-medium mb-1 small">Action</label>
+                            <select class="form-select border-primary">
+                                <option>Capitalize Interest & Extend Tenure</option>
+                                <option>Interest Holiday (3 Months)</option>
+                            </select>
+                        </div>
+                        <div class="mb-4">
+                            <label class="fw-medium mb-1 small">New Proposed Tenure (Months)</label>
+                            <input type="number" class="form-control fw-bold text-primary" value="48" required>
+                        </div>
+                        <div class="bg-white p-3 border rounded-3 mb-4 shadow-sm text-center">
+                            <small class="text-muted d-block">New Estimated Monthly Installment</small>
+                            <h4 class="fw-bold text-success mb-0">KES 4,200</h4>
+                        </div>
+                        <button type="submit" class="btn btn-theme w-100 fw-bold">Apply Restructure</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="agencyModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-dark" style="border-width: 2px;">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-dark"><i class="bi bi-hammer text-danger me-2"></i>Forward to Debt Agency</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4 bg-white">
+                    <p class="text-muted small mb-4">Assign this severely delinquent account (<strong id="agName"></strong> - <strong id="agAmount"></strong>) to an external auctioneer or debt collection agency.</p>
+                    <form onsubmit="event.preventDefault(); showSuccessAndClose('agencyModal', 'Account file packaged and forwarded to Mwangaza Debt Collectors securely.');">
+                        <div class="mb-3">
+                            <label class="fw-medium mb-1 small">Select Partner Agency</label>
+                            <select class="form-select fw-bold border-dark" required>
+                                <option value="">Select...</option>
+                                <option>Mwangaza Debt Collectors Ltd</option>
+                                <option>Apex Auctioneers</option>
+                            </select>
+                        </div>
+                        <div class="mb-4">
+                            <label class="fw-medium mb-1 small">Attach Collateral File</label>
+                            <select class="form-select text-muted" required>
+                                <option>Include Logbook (KDH 123A) Valuation Report</option>
+                                <option>Include Title Deed Search</option>
+                            </select>
+                        </div>
+                        <div class="form-check mb-4">
+                            <input class="form-check-input" type="checkbox" id="agencyFee" checked>
+                            <label class="form-check-label small fw-medium text-dark" for="agencyFee">
+                                Append 10% Agency recovery fee to member's outstanding balance.
+                            </label>
+                        </div>
+                        <button type="submit" class="btn btn-dark w-100 fw-bold"><i class="bi bi-send-fill me-2"></i>Forward Case File</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="contactModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content p-4">
+                <h5 class="fw-bold mb-3 border-bottom pb-2">Log Interaction</h5>
+                <form onsubmit="event.preventDefault(); showSuccessAndClose('contactModal', 'Interaction logged in member CRM profile.');">
+                    <label class="fw-medium mb-1 small">Interaction Type</label>
+                    <select class="form-select mb-3">
+                        <option>Phone Call - Answered</option>
+                        <option>Phone Call - Unanswered</option>
+                        <option>Physical Branch Visit</option>
+                    </select>
+                    <label class="fw-medium mb-1 small">Promise to Pay Date</label>
+                    <input type="date" class="form-control mb-4" required>
+                    <button type="submit" class="btn btn-theme w-100">Save Log</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="penaltyModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content p-4">
+                <h5 class="fw-bold mb-3 border-bottom pb-2 text-warning"><i class="bi bi-exclamation-triangle me-2"></i>Manual Penalty</h5>
+                <form onsubmit="event.preventDefault(); showSuccessAndClose('penaltyModal', 'Penalty manually applied to loan ledger.');">
+                    <label class="fw-medium mb-1 small">Action</label>
+                    <select class="form-select mb-3">
+                        <option>Apply Manual Late Fee</option>
+                        <option>Waive Existing Penalty</option>
+                    </select>
+                    <label class="fw-medium mb-1 small">Amount (KES)</label>
+                    <input type="number" class="form-control mb-4 fw-bold" placeholder="0.00" required>
+                    <button type="submit" class="btn btn-warning w-100 fw-bold">Execute Action</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="writeoffModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-dark" style="border-width: 2px;">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-dark"><i class="bi bi-x-octagon-fill text-dark me-2"></i>Bad Debt Write-off</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4 bg-light">
+                    <div class="alert alert-danger small border-0 bg-danger text-white mb-4">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i> This action moves the loan from active assets to Bad Debt (Loss) on the balance sheet. It requires Supervisory Board approval post-execution.
+                    </div>
+                    <form onsubmit="event.preventDefault(); showSuccessAndClose('writeoffModal', 'Loan marked as Loss and written off the active ledger. Flagged for Board Audit.');">
+                        <div class="mb-4">
+                            <label class="fw-medium mb-1 small">Write-off Source Account</label>
+                            <select class="form-select border-dark fw-bold">
+                                <option>Statutory Reserve Fund</option>
+                                <option>General Provisioning Fund</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-dark w-100 fw-bold">Initiate Write-off Protocol</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="provisioningModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content p-4 text-center">
+                <i class="bi bi-file-earmark-spreadsheet-fill text-primary-theme fs-1 mb-3"></i>
+                <h5 class="fw-bold">Provisioning Report</h5>
+                <p class="text-muted small mb-4">Generate the SASRA-compliant Risk Classification and Provisioning schedule (1%, 5%, 25%, 50%, 100%).</p>
+                <button class="btn btn-theme w-100 fw-bold" onclick="showSuccessAndClose('provisioningModal', 'SASRA Provisioning Excel file downloaded successfully.')"><i class="bi bi-download me-2"></i>Export Excel</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="actionSuccessModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content border-0 text-center p-4">
+                <div class="icon-box green mx-auto mb-3 rounded-circle" style="width:60px; height:60px; font-size:2rem;">
+                    <i class="bi bi-check-lg"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Operation Success</h5>
+                <p class="text-muted small" id="successModalMessage">Admin action executed successfully.</p>
+                <button type="button" class="btn btn-theme mt-2" data-bs-dismiss="modal">Acknowledge</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Dynamic context setters for modals
+        function setContext(name, amount) {
+            // Check if element exists before setting to avoid errors if modal doesn't have it
+            if(document.getElementById('dunName')) document.getElementById('dunName').value = name;
+            if(document.getElementById('dunAmount')) document.getElementById('dunAmount').value = amount;
+            
+            if(document.getElementById('gaName')) document.getElementById('gaName').innerText = name;
+            if(document.getElementById('gaAmount')) document.getElementById('gaAmount').innerText = amount;
+
+            if(document.getElementById('resAmount')) document.getElementById('resAmount').value = amount;
+            
+            if(document.getElementById('agName')) document.getElementById('agName').innerText = name;
+            if(document.getElementById('agAmount')) document.getElementById('agAmount').innerText = amount;
+        }
+
+        // Initialize tooltips
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl)
+        })
+
+        // UI Helper Functions
+        function setSuccessMsg(msg) {
+            document.getElementById('successModalMessage').innerText = msg;
+        }
+
+        function showSuccessAndClose(closeModalId, msg) {
+            if(closeModalId !== 'none') {
+                const formModal = bootstrap.Modal.getInstance(document.getElementById(closeModalId));
+                if(formModal) formModal.hide();
+            }
+            setSuccessMsg(msg);
+            const successModal = new bootstrap.Modal(document.getElementById('actionSuccessModal'));
+            successModal.show();
+        }
+
+        function toggleToast(msg) {
+            // Optional: Implement toast logic if needed for minor clicks
+            alert(msg); // Placeholder fallback
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SACCOPay Admin | Membership Administration</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+    <style>
+        /* MASTER CSS: Light Green Glassmorphic Theme (Admin Variant) */
+        :root {
+            --app-bg: #e8eee9;
+            --glass-bg: rgba(255, 255, 255, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.9);
+            --glass-shadow: 0 8px 32px rgba(0, 150, 60, 0.05);
+            
+            --primary-green: #00b347; 
+            --primary-hover: #00993d;
+            --accent-green: #d1f2dd;
+            
+            --text-dark: #142e1d;
+            --text-muted: #5c7a67;
+            --text-light: #ffffff;
+            
+            --sidebar-width: 280px;
+        }
+
+        body {
+            background-color: var(--app-bg);
+            color: var(--text-dark);
+            font-family: 'Outfit', sans-serif;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 5% 5%, rgba(0, 179, 71, 0.04) 0%, transparent 40%),
+                radial-gradient(circle at 95% 95%, rgba(0, 179, 71, 0.04) 0%, transparent 40%);
+            background-attachment: fixed;
+        }
+
+        /* UI Components */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: var(--glass-shadow);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(0, 150, 60, 0.08);
+        }
+
+        .text-primary-theme { color: var(--primary-green) !important; }
+        .bg-primary-theme { background-color: var(--primary-green) !important; color: white; }
+        
+        .btn-theme {
+            background-color: var(--primary-green);
+            color: white;
+            border-radius: 12px;
+            font-weight: 600;
+            padding: 10px 24px;
+            border: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 179, 71, 0.2);
+        }
+        .btn-theme:hover { background-color: var(--primary-hover); color: white; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0, 179, 71, 0.3); }
+        
+        .btn-glass {
+            background: rgba(255, 255, 255, 0.9);
+            color: var(--text-dark);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            font-weight: 600;
+            padding: 10px 24px;
+            transition: all 0.3s ease;
+        }
+        .btn-glass:hover { background: white; color: var(--primary-green); border-color: var(--primary-green); }
+
+        .icon-box {
+            width: 48px; height: 48px;
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem;
+        }
+        .icon-box.green { background: var(--accent-green); color: var(--primary-green); }
+        .icon-box.purple { background: rgba(111,66,193,0.1); color: #6f42c1; }
+        .icon-box.warning { background: rgba(255,193,7,0.1); color: #ffc107; }
+        .icon-box.danger { background: rgba(220,53,69,0.1); color: #dc3545; }
+
+        /* Layout */
+        #sidebar {
+            width: var(--sidebar-width);
+            position: fixed; top: 0; left: 0; height: 100vh;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--glass-border);
+            z-index: 1000;
+            padding: 20px 0;
+            display: flex; flex-direction: column;
+        }
+        
+        #main-content {
+            margin-left: var(--sidebar-width);
+            padding: 30px;
+            min-height: 100vh;
+        }
+
+        .nav-link-sb {
+            color: var(--text-muted);
+            border-radius: 0 20px 20px 0;
+            margin-bottom: 4px;
+            padding: 12px 24px;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: flex; align-items: center; gap: 12px;
+            text-decoration: none;
+            margin-right: 20px;
+        }
+        .nav-link-sb:hover, .nav-link-sb.active {
+            background: var(--accent-green);
+            color: var(--primary-green);
+            border-left: 4px solid var(--primary-green);
+        }
+
+        /* Forms & Progress */
+        .form-control, .form-select { background: rgba(255,255,255,0.8); border: 1px solid rgba(0,0,0,0.1); border-radius: 12px; padding: 10px 16px; font-weight: 500;}
+        .form-control:focus, .form-select:focus { background: #fff; border-color: var(--primary-green); box-shadow: 0 0 0 0.25rem rgba(0, 179, 71, 0.1); }
+        .progress-theme { height: 8px; background: rgba(0,0,0,0.05); border-radius: 8px; overflow: visible;}
+        .progress-bar-theme { background: var(--primary-green); border-radius: 8px; position: relative;}
+
+        /* Modals */
+        .modal-content { background: rgba(245, 248, 246, 0.98); backdrop-filter: blur(25px); border: 1px solid var(--glass-border); border-radius: 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.1); }
+
+        /* Custom Tabs for 360 View */
+        .nav-tabs-crm { border-bottom: 1px solid var(--glass-border); }
+        .nav-tabs-crm .nav-link { color: var(--text-muted); border: none; font-weight: 600; padding: 12px 20px; border-bottom: 3px solid transparent; }
+        .nav-tabs-crm .nav-link.active { color: var(--primary-green); background: transparent; border-bottom: 3px solid var(--primary-green); }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(0, 179, 71, 0.2); border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <nav id="sidebar" class="d-none d-lg-flex shadow-sm">
+        <div class="px-4 mb-4">
+            <a href="#" class="d-flex align-items-center text-decoration-none" style="color: var(--text-dark);">
+                <i class="bi bi-shield-lock-fill fs-2 text-primary-theme me-2"></i>
+                <div class="d-flex flex-column">
+                    <span class="fs-5 fw-bold" style="line-height: 1;">Admin Portal</span>
+                    <span class="small text-muted fw-bold" style="font-size: 0.7rem;">SACCOPay Multi-Tenant</span>
+                </div>
+            </a>
+        </div>
+
+        <div class="px-4 mb-4">
+            <div class="p-3 rounded-3 border bg-white shadow-sm">
+                <small class="text-muted d-block mb-1" style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase;">Active Workspace</small>
+                <div class="d-flex justify-content-between align-items-center">
+                    <h6 class="fw-black mb-0 text-dark" style="font-weight: 900;">RONGO SACCO LTD</h6>
+                </div>
+            </div>
+        </div>
+
+        <h6 class="text-uppercase text-muted fw-bold px-4 mb-2 mt-2" style="font-size: 0.7rem; letter-spacing: 1px;">Command & Config</h6>
+        <div class="flex-grow-1 overflow-auto">
+            <a class="nav-link-sb" href="#" onclick="showSuccessAndClose('none', 'Navigating to Cockpit...')"><i class="bi bi-speedometer2 fs-5"></i> System Cockpit</a>
+            <a class="nav-link-sb active" href="#"><i class="bi bi-people-fill fs-5"></i> Membership Admin</a>
+            <a class="nav-link-sb" href="#" onclick="showSuccessAndClose('none', 'Navigating to Product Config...')"><i class="bi bi-sliders fs-5"></i> Product Config</a>
+            <a class="nav-link-sb" href="#" onclick="showSuccessAndClose('none', 'Navigating to Billing...')"><i class="bi bi-diagram-3 fs-5"></i> Billing & Deductions</a>
+            <a class="nav-link-sb" href="#" onclick="showSuccessAndClose('none', 'Navigating to Compliance...')"><i class="bi bi-file-earmark-check fs-5"></i> SASRA Compliance</a>
+        </div>
+        
+        <div class="px-4 mt-auto">
+            <button class="btn btn-outline-danger w-100 fw-bold" onclick="showSuccessAndClose('none', 'Admin securely logged out.')"><i class="bi bi-box-arrow-left me-2"></i>Exit Portal</button>
+        </div>
+    </nav>
+
+    <main id="main-content">
+        <header class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="fw-bold mb-0">Membership Administration</h2>
+                <p class="text-muted mb-0">Manage onboarding, KYC verification, member profiles, and exits.</p>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-theme fw-bold" data-bs-toggle="modal" data-bs-target="#bulkCommModal"><i class="bi bi-megaphone-fill me-2"></i>Bulk Communication</button>
+                <div style="width: 1px; height: 30px; background: var(--glass-border);"></div>
+                <div class="glass-card px-3 py-2 d-flex align-items-center gap-2" style="border-radius: 50px;">
+                    <img src="https://ui-avatars.com/api/?name=Admin+Lead&background=142e1d&color=fff" class="rounded-circle" width="35">
+                    <div class="d-flex flex-column lh-1">
+                        <span class="fw-bold text-dark" style="font-size: 0.9rem;">Super Admin</span>
+                        <span class="text-muted fw-medium" style="font-size: 0.7rem;">Rongo SACCO</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="row g-4 mb-4">
+            <div class="col-lg-3 col-md-6">
+                <div class="glass-card p-4 h-100 position-relative border-warning" style="border-width: 2px; background: linear-gradient(135deg, rgba(255,193,7,0.1), transparent);">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="fw-bold text-warning small text-uppercase">Pending KYC</span>
+                        <div class="icon-box warning" style="width: 35px; height: 35px;"><i class="bi bi-person-vcard"></i></div>
+                    </div>
+                    <h2 class="fw-bold mb-0 text-dark">142</h2>
+                    <p class="text-muted small mb-0 mt-1">Awaiting IPRS/Manual Verification</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="glass-card p-4 h-100 position-relative border-primary" style="border-width: 2px;">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="fw-bold text-muted small text-uppercase">Total Active Members</span>
+                        <div class="icon-box green" style="width: 35px; height: 35px;"><i class="bi bi-people-fill"></i></div>
+                    </div>
+                    <h2 class="fw-bold mb-0 text-dark">12,450</h2>
+                    <p class="text-success fw-bold small mb-0 mt-1"><i class="bi bi-arrow-up-right me-1"></i>+45 This Week</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="glass-card p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="fw-bold text-muted small text-uppercase">Active Chamas/Groups</span>
+                        <div class="icon-box purple" style="width: 35px; height: 35px;"><i class="bi bi-diagram-3-fill"></i></div>
+                    </div>
+                    <h2 class="fw-bold mb-0 text-dark">84</h2>
+                    <p class="text-muted small mb-0 mt-1">Corporate & Joint Accounts</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="glass-card p-4 h-100 border-danger" style="background: linear-gradient(135deg, rgba(220,53,69,0.05), transparent);">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="fw-bold text-danger small text-uppercase">Pending Exits (60-Day)</span>
+                        <div class="icon-box danger" style="width: 35px; height: 35px;"><i class="bi bi-door-open-fill"></i></div>
+                    </div>
+                    <h2 class="fw-bold mb-0 text-danger">12</h2>
+                    <p class="text-muted small mb-0 mt-1">Require clearance & processing</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-card p-4 mb-4" style="background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(0, 179, 71, 0.05)); border: 2px solid var(--primary-green);">
+            <div class="row align-items-center">
+                <div class="col-lg-4 mb-3 mb-lg-0">
+                    <h5 class="fw-bold mb-1"><i class="bi bi-search text-primary-theme me-2"></i>Member CRM (360 View)</h5>
+                    <p class="text-muted small mb-0">Search by ID, Phone, Payroll No, or Name to manage profiles, view documents, and apply freezes.</p>
+                </div>
+                <div class="col-lg-8">
+                    <form class="d-flex gap-2" onsubmit="event.preventDefault(); var btn = document.getElementById('mockSearchBtn'); btn.click();">
+                        <div class="input-group input-group-lg shadow-sm border rounded-3 overflow-hidden">
+                            <span class="input-group-text bg-white border-0"><i class="bi bi-search text-muted"></i></span>
+                            <input type="text" class="form-control border-0" placeholder="Search member (e.g. 09221 or John Kamau)..." value="09221">
+                            <button class="btn btn-theme px-4 fw-bold" type="submit">Search</button>
+                        </div>
+                    </form>
+                    <button class="d-none" id="mockSearchBtn" data-bs-toggle="modal" data-bs-target="#crmProfileModal"></button>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            
+            <div class="col-lg-12">
+                <div class="glass-card p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="fw-bold mb-0"><i class="bi bi-person-plus-fill text-primary-theme me-2"></i>Onboarding & Digital KYC Queue</h5>
+                        <button class="btn btn-sm btn-outline-dark fw-bold" onclick="toggleToast('Pinging IPRS Server for auto-matches...')"><i class="bi bi-arrow-repeat me-1"></i>Run Auto-Verify Batch</button>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0 bg-white border rounded-3">
+                            <thead class="table-light text-muted small">
+                                <tr>
+                                    <th>Applicant Name</th>
+                                    <th>ID Number</th>
+                                    <th>Date Applied</th>
+                                    <th>IPRS (Gov) Match</th>
+                                    <th>KRA PIN Match</th>
+                                    <th class="text-end">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="fw-bold text-dark">
+                                        <img src="https://ui-avatars.com/api/?name=David+Kipkorir&background=e8eee9&color=00b347" class="rounded-circle me-2" width="30">
+                                        David Kipkorir
+                                    </td>
+                                    <td class="text-muted">34567890</td>
+                                    <td class="text-muted small">Today, 08:30 AM</td>
+                                    <td><span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check-circle-fill me-1"></i>98% Match</span></td>
+                                    <td><span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check-circle-fill me-1"></i>Valid</span></td>
+                                    <td class="text-end">
+                                        <button class="btn btn-sm btn-theme px-3" data-bs-toggle="modal" data-bs-target="#kycVerificationModal">Final Review</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold text-dark">
+                                        <img src="https://ui-avatars.com/api/?name=Alice+Mumbua&background=e8eee9&color=dc3545" class="rounded-circle me-2" width="30">
+                                        Alice Mumbua
+                                    </td>
+                                    <td class="text-muted">28334411</td>
+                                    <td class="text-muted small">Yesterday, 14:15 PM</td>
+                                    <td><span class="badge bg-warning-subtle text-warning border border-warning-subtle"><i class="bi bi-exclamation-triangle-fill me-1"></i>Face Mismatch</span></td>
+                                    <td><span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check-circle-fill me-1"></i>Valid</span></td>
+                                    <td class="text-end">
+                                        <button class="btn btn-sm btn-dark px-3" data-bs-toggle="modal" data-bs-target="#kycVerificationModal">Manual Review</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold text-dark">
+                                        <img src="https://ui-avatars.com/api/?name=John+Doe&background=e8eee9&color=0d6efd" class="rounded-circle me-2" width="30">
+                                        John Doe
+                                    </td>
+                                    <td class="text-muted">39882211</td>
+                                    <td class="text-muted small">Oct 26, 09:00 AM</td>
+                                    <td><span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle"><i class="bi bi-hourglass-split me-1"></i>Pending IPRS</span></td>
+                                    <td><span class="badge bg-danger-subtle text-danger border border-danger-subtle"><i class="bi bi-x-circle-fill me-1"></i>Invalid Format</span></td>
+                                    <td class="text-end">
+                                        <button class="btn btn-sm btn-dark px-3" data-bs-toggle="modal" data-bs-target="#kycVerificationModal">Manual Review</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="row g-4 mb-5">
+            
+            <div class="col-lg-4">
+                <div class="glass-card p-4 h-100 d-flex flex-column">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-diagram-3-fill text-purple me-2"></i>Group/Chama Accounts</h5>
+                    <p class="text-muted small mb-4">Manage corporate entities, self-help groups, and joint SACCO accounts with multiple signatories.</p>
+                    
+                    <div class="bg-white p-3 rounded-3 border mb-3 shadow-sm flex-grow-1">
+                        <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-2">
+                            <span class="fw-bold text-dark small">Tushauriane Investment Grp</span>
+                            <span class="badge bg-success">Active</span>
+                        </div>
+                        <div class="small text-muted mb-1"><i class="bi bi-people me-2"></i>3 Signatories (Mandate: Any 2)</div>
+                        <div class="small text-muted"><i class="bi bi-piggy-bank me-2"></i>BOSA: KES 1.2M</div>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-outline-dark fw-bold w-50" onclick="showSuccessAndClose('none', 'Opening full Chama directory...')">View All</button>
+                        <button class="btn btn-theme fw-bold w-50" data-bs-toggle="modal" data-bs-target="#chamaModal"><i class="bi bi-plus me-1"></i>Register</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="glass-card p-4 h-100 d-flex flex-column">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-archive-fill text-secondary me-2"></i>Document Vault & NOK</h5>
+                    <p class="text-muted small mb-4">Secure repository for digitized forms, ID copies, and Next-of-Kin (NOK) registry tracking.</p>
+                    
+                    <div class="d-grid gap-3 flex-grow-1">
+                        <button class="btn btn-light border text-start p-3 fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#documentVaultModal">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span><i class="bi bi-folder-fill text-warning me-2 fs-5"></i>Central Document Vault</span>
+                                <i class="bi bi-chevron-right text-muted"></i>
+                            </div>
+                        </button>
+                        <button class="btn btn-light border text-start p-3 fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#nokDatabaseModal">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span><i class="bi bi-person-heart text-danger me-2 fs-5"></i>Next-of-Kin Master Registry</span>
+                                <i class="bi bi-chevron-right text-muted"></i>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="glass-card p-4 h-100 d-flex flex-column border-danger" style="border-width: 2px;">
+                    <h5 class="fw-bold mb-3 text-danger"><i class="bi bi-door-open-fill me-2"></i>Exit Processing</h5>
+                    <p class="text-muted small mb-4">Members who have initiated the statutory 60-day notice to withdraw their membership and share capital.</p>
+                    
+                    <div class="bg-white p-3 rounded-3 border mb-3 shadow-sm border-danger">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-bold text-dark small">James Njoroge (02211)</span>
+                            <span class="badge bg-danger-subtle text-danger">Day 45/60</span>
+                        </div>
+                        <p class="small text-danger mb-0"><i class="bi bi-exclamation-circle me-1"></i>Still guaranteeing 1 member.</p>
+                    </div>
+
+                    <button class="btn btn-outline-danger w-100 fw-bold mt-auto" data-bs-toggle="modal" data-bs-target="#exitProcessingModal">Manage Pending Exits (12)</button>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <div class="modal fade" id="crmProfileModal" tabindex="-1">
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header border-0 pb-0 flex-column align-items-start bg-light rounded-top-4">
+                    <div class="d-flex justify-content-between w-100 align-items-start mb-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <img src="https://ui-avatars.com/api/?name=Sarah+Ndungu&background=00b347&color=fff&size=128" class="rounded-circle border border-4 border-white shadow-sm" width="60">
+                            <div>
+                                <h4 class="fw-bold mb-0 text-dark">Sarah Ndungu</h4>
+                                <span class="badge bg-success-subtle text-success border border-success-subtle me-2">Active Member</span>
+                                <small class="text-muted fw-bold">Mbr No: 09221 | TSC No: 881234</small>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-sm btn-outline-dark" data-bs-toggle="modal" data-bs-target="#freezeModal"><i class="bi bi-lock-fill me-1"></i>Freeze</button>
+                            <button class="btn btn-sm btn-outline-primary" onclick="toggleToast('Password reset link sent to member via SMS.')"><i class="bi bi-key-fill me-1"></i>Reset Portal Pin</button>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                    </div>
+                    
+                    <ul class="nav nav-tabs nav-tabs-crm w-100" id="crmTabs" role="tablist">
+                        <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#crm-overview">360 Overview</button></li>
+                        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#crm-financials">Financials & Loans</button></li>
+                        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#crm-guarantors">Guarantorships</button></li>
+                        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#crm-docs">KYC & Documents</button></li>
+                    </ul>
+                </div>
+                
+                <div class="modal-body p-4 bg-white">
+                    <div class="tab-content" id="crmTabContent">
+                        
+                        <div class="tab-pane fade show active" id="crm-overview">
+                            <div class="row g-4">
+                                <div class="col-md-4">
+                                    <div class="p-3 bg-light rounded-3 border h-100">
+                                        <h6 class="fw-bold border-bottom pb-2">Personal Details</h6>
+                                        <table class="table table-sm table-borderless mb-0 small">
+                                            <tr><td class="text-muted w-50">ID Number</td><td class="fw-bold">29881122</td></tr>
+                                            <tr><td class="text-muted">KRA PIN</td><td class="fw-bold text-uppercase">A098765432Z</td></tr>
+                                            <tr><td class="text-muted">Phone Number</td><td class="fw-bold">+254 722 123 456</td></tr>
+                                            <tr><td class="text-muted">Email</td><td class="fw-bold">sarah.n@email.com</td></tr>
+                                            <tr><td class="text-muted">Join Date</td><td class="fw-bold">12 Jan 2022</td></tr>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="p-3 bg-light rounded-3 border h-100">
+                                        <h6 class="fw-bold border-bottom pb-2">Employment & Routing</h6>
+                                        <table class="table table-sm table-borderless mb-0 small">
+                                            <tr><td class="text-muted w-50">Employer</td><td class="fw-bold text-primary">Teachers Service Comm.</td></tr>
+                                            <tr><td class="text-muted">Station/Branch</td><td class="fw-bold">Juja Campus</td></tr>
+                                            <tr><td class="text-muted">Standing Order</td><td class="fw-bold text-success">Active (KES 10k/mo)</td></tr>
+                                            <tr><td class="text-muted">Dividends Route</td><td class="fw-bold">FOSA Account</td></tr>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="p-3 rounded-3 border h-100" style="background: rgba(0, 179, 71, 0.05); border-color: var(--primary-green) !important;">
+                                        <h6 class="fw-bold border-bottom border-success pb-2 text-dark">Portfolio Summary</h6>
+                                        <div class="d-flex justify-content-between mb-1"><span class="text-muted small">Share Capital</span><span class="fw-bold text-dark">KES 50,000</span></div>
+                                        <div class="d-flex justify-content-between mb-1"><span class="text-muted small">BOSA Deposits</span><span class="fw-bold text-success">KES 450,200</span></div>
+                                        <div class="d-flex justify-content-between mb-1"><span class="text-muted small">FOSA Balance</span><span class="fw-bold text-dark">KES 12,450</span></div>
+                                        <div class="d-flex justify-content-between pt-2 mt-2 border-top border-success"><span class="text-danger fw-bold small">Active Loans (1)</span><span class="fw-bold text-danger">KES 150,000</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-pane fade" id="crm-financials">
+                            <h6 class="fw-bold mb-3">Active Loans</h6>
+                            <table class="table table-bordered table-hover align-middle small">
+                                <thead class="table-light text-muted"><tr><th>Loan Product</th><th>Disbursed</th><th>Original Amt</th><th>Outstanding Bal</th><th>Status</th></tr></thead>
+                                <tbody><tr><td class="fw-bold">Emergency Loan</td><td>Aug 15, 2025</td><td>KES 200,000</td><td class="text-danger fw-bold">KES 150,000</td><td><span class="badge bg-success">Performing</span></td></tr></tbody>
+                            </table>
+                        </div>
+
+                        <div class="tab-pane fade" id="crm-guarantors">
+                            <div class="alert alert-info small border-0 bg-info bg-opacity-10 py-2 mb-3">Member's BOSA deposits are locked up to KES 120,000 due to active guarantorships.</div>
+                            <h6 class="fw-bold mb-3">Members Guaranteed by Sarah</h6>
+                            <table class="table table-sm table-bordered align-middle small">
+                                <thead class="table-light text-muted"><tr><th>Member</th><th>Loan Type</th><th>Committed Amt</th><th>Loan Status</th></tr></thead>
+                                <tbody><tr><td>John Kamau (08812)</td><td>Development</td><td class="text-danger fw-bold">KES 120,000</td><td><span class="badge bg-success">Performing</span></td></tr></tbody>
+                            </table>
+                        </div>
+
+                        <div class="tab-pane fade" id="crm-docs">
+                            <div class="d-flex gap-3">
+                                <div class="p-3 border rounded text-center bg-light" style="width: 150px; cursor: pointer;" onclick="toggleToast('Downloading ID Copy...')"><i class="bi bi-file-earmark-pdf text-danger fs-1"></i><p class="small fw-bold mt-2 mb-0">ID Copy</p></div>
+                                <div class="p-3 border rounded text-center bg-light" style="width: 150px; cursor: pointer;" onclick="toggleToast('Downloading KRA Certificate...')"><i class="bi bi-file-earmark-pdf text-danger fs-1"></i><p class="small fw-bold mt-2 mb-0">KRA PIN</p></div>
+                                <div class="p-3 border rounded text-center bg-light" style="width: 150px; cursor: pointer;" onclick="toggleToast('Downloading Membership Form...')"><i class="bi bi-file-earmark-pdf text-danger fs-1"></i><p class="small fw-bold mt-2 mb-0">Member Form</p></div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="kycVerificationModal" tabindex="-1" data-bs-backdrop="static">
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-primary-theme"><i class="bi bi-person-vcard me-2"></i>KYC & IPRS Verification Desk</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4 bg-light">
+                    <div class="row g-4">
+                        <div class="col-lg-5">
+                            <h6 class="fw-bold border-bottom pb-2 mb-3">Applicant Data (Submitted)</h6>
+                            <div class="bg-white p-3 rounded-3 shadow-sm border mb-4">
+                                <table class="table table-sm table-borderless mb-0 small">
+                                    <tr><td class="text-muted w-50">Full Name</td><td class="fw-bold">David Kipkorir</td></tr>
+                                    <tr><td class="text-muted">ID Number</td><td class="fw-bold">34567890</td></tr>
+                                    <tr><td class="text-muted">KRA PIN</td><td class="fw-bold text-uppercase">A098765432Z</td></tr>
+                                    <tr><td class="text-muted">Date of Birth</td><td class="fw-bold">14 May 1990</td></tr>
+                                </table>
+                            </div>
+                            
+                            <h6 class="fw-bold border-bottom pb-2 mb-3">External Govt API Checks</h6>
+                            <div class="bg-white p-3 rounded-3 shadow-sm border">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <div><small class="text-muted d-block">IPRS Database Match</small><span class="fw-bold text-success">David Kipkorir</span></div>
+                                    <span class="badge bg-success p-2">98% Face Match</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mb-3 border-top pt-2">
+                                    <div><small class="text-muted d-block">KRA iTax Verification</small><span class="fw-bold text-success">PIN Active</span></div>
+                                    <i class="bi bi-check-circle-fill text-success fs-4"></i>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center border-top pt-2">
+                                    <div><small class="text-muted d-block">Metropol CRB Status</small><span class="fw-bold text-success">No Defaults Listed</span></div>
+                                    <i class="bi bi-check-circle-fill text-success fs-4"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-7 border-start ps-lg-4">
+                            <h6 class="fw-bold border-bottom pb-2 mb-3">Document Verification</h6>
+                            <div class="d-flex gap-3 mb-4">
+                                <div class="p-2 border rounded-3 bg-white w-50 text-center position-relative">
+                                    <span class="badge bg-dark position-absolute top-0 start-0 m-2">Submitted ID Scan</span>
+                                    <img src="https://via.placeholder.com/300x180/e8eee9/00b347?text=Front+ID+Scan" class="img-fluid rounded border mb-2">
+                                    <button class="btn btn-sm btn-outline-primary w-100">Enlarge</button>
+                                </div>
+                                <div class="p-2 border rounded-3 bg-white w-50 text-center position-relative" style="border-color: var(--primary-green) !important;">
+                                    <span class="badge bg-success position-absolute top-0 start-0 m-2">IPRS Database Image</span>
+                                    <img src="https://via.placeholder.com/300x180/e8eee9/00b347?text=IPRS+Govt+Pull" class="img-fluid rounded border mb-2">
+                                    <span class="small fw-bold text-success d-block"><i class="bi bi-shield-check me-1"></i>Verified Identity</span>
+                                </div>
+                            </div>
+                            
+                            <form onsubmit="event.preventDefault(); showSuccessAndClose('kycVerificationModal', 'Member David Kipkorir approved and fully onboarded. Welcome SMS sent.');">
+                                <div class="form-check mb-3 p-3 bg-white border rounded shadow-sm">
+                                    <input class="form-check-input border-primary ms-1 me-2 mt-1" type="checkbox" id="kycConfirm" required>
+                                    <label class="form-check-label small fw-bold text-dark" for="kycConfirm">
+                                        I, Super Admin, confirm that the submitted documents match the IPRS database and authorize the creation of a SACCO account for this individual.
+                                    </label>
+                                </div>
+                                <div class="d-flex justify-content-end gap-2">
+                                    <button type="button" class="btn btn-outline-danger fw-bold px-4" onclick="showSuccessAndClose('kycVerificationModal', 'Application rejected. SMS sent requesting resubmission of ID.')"><i class="bi bi-x-circle me-1"></i>Reject Application</button>
+                                    <button type="submit" class="btn btn-theme px-5 fw-bold"><i class="bi bi-check-circle me-1"></i>Approve & Onboard</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="freezeModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-danger" style="border-width: 2px;">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-danger"><i class="bi bi-lock-fill me-2"></i>Account Suspension Tool</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4 bg-white">
+                    <form onsubmit="event.preventDefault(); showSuccessAndClose('freezeModal', 'Account successfully frozen. Operations suspended.');">
+                        <div class="mb-3">
+                            <label class="fw-medium mb-1 small">Target Account</label>
+                            <input type="text" class="form-control fw-bold" value="Sarah Ndungu (09221)" disabled>
+                        </div>
+                        <div class="mb-3">
+                            <label class="fw-medium mb-1 small">Restriction Level</label>
+                            <select class="form-select border-danger">
+                                <option>Total Freeze (No Debits or Credits)</option>
+                                <option selected>Debit Freeze (Allow Deposits, Block Withdrawals)</option>
+                                <option>FOSA Card Block Only</option>
+                            </select>
+                        </div>
+                        <div class="mb-4">
+                            <label class="fw-medium mb-1 small">Reason / Justification (Audit Trail)</label>
+                            <textarea class="form-control" rows="3" placeholder="e.g. Under investigation for fraud..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-danger w-100 py-2 fw-bold"><i class="bi bi-exclamation-triangle-fill me-2"></i>Apply Restriction</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="chamaModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-purple"><i class="bi bi-diagram-3-fill me-2"></i>Register Group / Chama</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4 bg-light">
+                    <form onsubmit="event.preventDefault(); showSuccessAndClose('chamaModal', 'Group Account created. Mandate set to 2/3 signatories.');">
+                        <div class="mb-3">
+                            <label class="fw-medium mb-1 small">Corporate / Group Name</label>
+                            <input type="text" class="form-control" placeholder="e.g. Umoja Investment Group" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="fw-medium mb-1 small">Group KRA PIN (Or Rep's PIN)</label>
+                            <input type="text" class="form-control text-uppercase" placeholder="P0123..." required>
+                        </div>
+                        <div class="p-3 bg-white border rounded-3 mb-4 shadow-sm">
+                            <h6 class="fw-bold mb-2 small border-bottom pb-2">Signatory Mandate</h6>
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <input type="text" class="form-control form-control-sm" placeholder="Member ID 1" required>
+                                <input type="text" class="form-control form-control-sm" placeholder="Member ID 2" required>
+                            </div>
+                            <div class="d-flex align-items-center gap-2 mb-3">
+                                <input type="text" class="form-control form-control-sm" placeholder="Member ID 3">
+                                <button type="button" class="btn btn-sm btn-light border"><i class="bi bi-plus"></i></button>
+                            </div>
+                            <select class="form-select form-select-sm">
+                                <option>Require ANY 2 to sign</option>
+                                <option>Require ALL to sign</option>
+                                <option>Require ANY 1 to sign</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-theme w-100 py-2 fw-bold">Create Group Account</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="exitProcessingModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content border-danger" style="border-width: 2px;">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-danger"><i class="bi bi-door-open-fill me-2"></i>Exit & Clearance Processing</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4 bg-light">
+                    <p class="text-muted small mb-4">Manage members who have given the statutory 60-day notice to withdraw from the SACCO. Ensure all liabilities are cleared before returning BOSA deposits.</p>
+                    
+                    <div class="bg-white p-3 rounded-3 shadow-sm border mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                            <div>
+                                <h6 class="fw-bold mb-0 text-dark">James Njoroge (02211)</h6>
+                                <small class="text-danger fw-bold"><i class="bi bi-clock-history me-1"></i>Notice Day 45/60</small>
+                            </div>
+                            <button class="btn btn-sm btn-outline-dark" onclick="showSuccessAndClose('none', 'Opening clearance checklist...')">Process Clearance</button>
+                        </div>
+                        <div class="row text-center small fw-medium">
+                            <div class="col-4 border-end"><span class="text-muted d-block">BOSA Deposits</span><span class="text-dark fs-6 fw-bold">KES 350,000</span></div>
+                            <div class="col-4 border-end"><span class="text-muted d-block">Own Loans</span><span class="text-success fs-6"><i class="bi bi-check-circle-fill"></i> Cleared</span></div>
+                            <div class="col-4"><span class="text-muted d-block">Guarantorships</span><span class="text-danger fs-6"><i class="bi bi-x-circle-fill"></i> 1 Active</span></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-3 rounded-3 shadow-sm border">
+                        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                            <div>
+                                <h6 class="fw-bold mb-0 text-dark">Brian Ouko (11244)</h6>
+                                <small class="text-success fw-bold"><i class="bi bi-check-circle-fill me-1"></i>Notice Completed (Day 62)</small>
+                            </div>
+                            <button class="btn btn-sm btn-danger fw-bold" onclick="showSuccessAndClose('exitProcessingModal', 'Account closed. Funds transferred to FOSA for final withdrawal.')">Finalize Exit</button>
+                        </div>
+                        <div class="row text-center small fw-medium">
+                            <div class="col-4 border-end"><span class="text-muted d-block">BOSA Deposits</span><span class="text-dark fs-6 fw-bold">KES 120,500</span></div>
+                            <div class="col-4 border-end"><span class="text-muted d-block">Own Loans</span><span class="text-success fs-6"><i class="bi bi-check-circle-fill"></i> Cleared</span></div>
+                            <div class="col-4"><span class="text-muted d-block">Guarantorships</span><span class="text-success fs-6"><i class="bi bi-check-circle-fill"></i> Cleared</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="bulkCommModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-dark"><i class="bi bi-megaphone-fill text-primary-theme me-2"></i>Bulk Comm (SMS/Email)</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4 bg-white">
+                    <form onsubmit="event.preventDefault(); showSuccessAndClose('bulkCommModal', 'Message batch queued for delivery via Africa\'s Talking API.');">
+                        <div class="mb-3">
+                            <label class="fw-medium mb-1 small">Target Cohort</label>
+                            <select class="form-select">
+                                <option>All Active Members</option>
+                                <option>Members in Arrears (Defaulters)</option>
+                                <option>Members with Active Loans</option>
+                                <option>Chama / Group Representatives</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="fw-medium mb-1 small">Channel</label>
+                            <select class="form-select">
+                                <option>SMS Only (Priority)</option>
+                                <option>Email Only</option>
+                                <option>SMS + Email</option>
+                            </select>
+                        </div>
+                        <div class="mb-4">
+                            <label class="fw-medium mb-1 small">Message Content</label>
+                            <textarea class="form-control" rows="4" placeholder="Type your broadcast message here..." required></textarea>
+                            <small class="text-muted mt-1 float-end">Variables allowed: {Name}, {Balance}</small>
+                        </div>
+                        <button type="submit" class="btn btn-theme w-100 py-2 fw-bold"><i class="bi bi-send-fill me-2"></i>Dispatch Broadcast</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="nokDatabaseModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content p-4 text-center"><i class="bi bi-person-heart text-danger fs-1 mb-3"></i><h5 class="fw-bold">Next-of-Kin Registry</h5><p class="small text-muted mb-4">Access restricted to authorized personnel. Search NOK records for claims processing.</p><input type="text" class="form-control mb-3 text-center" placeholder="Enter Member ID..."><button class="btn btn-theme w-100" data-bs-dismiss="modal">Search Registry</button></div></div></div>
+    <div class="modal fade" id="documentVaultModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content p-4 text-center"><i class="bi bi-folder-fill text-warning fs-1 mb-3"></i><h5 class="fw-bold">Document Vault</h5><p class="small text-muted mb-4">Secure cloud storage for all member KYC, Loan Forms, and Contracts.</p><input type="text" class="form-control mb-3 text-center" placeholder="Enter Document ID or Member ID..."><button class="btn btn-theme w-100" data-bs-dismiss="modal">Access Vault</button></div></div></div>
+
+    <div class="modal fade" id="actionSuccessModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content border-0 text-center p-4">
+                <div class="icon-box green mx-auto mb-3 rounded-circle" style="width:60px; height:60px; font-size:2rem;">
+                    <i class="bi bi-check-lg"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Operation Success</h5>
+                <p class="text-muted small" id="successModalMessage">Admin action executed successfully.</p>
+                <button type="button" class="btn btn-theme mt-2" data-bs-dismiss="modal">Acknowledge</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="liveToast" class="toast align-items-center text-white bg-dark border-0" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body fw-medium" id="toastMessage">Action completed.</div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Initialize tooltips
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl)
+        })
+
+        // UI Helper Functions
+        function setSuccessMsg(msg) {
+            document.getElementById('successModalMessage').innerText = msg;
+        }
+
+        function showSuccessAndClose(closeModalId, msg) {
+            if(closeModalId !== 'none') {
+                const formModal = bootstrap.Modal.getInstance(document.getElementById(closeModalId));
+                if(formModal) formModal.hide();
+            }
+            setSuccessMsg(msg);
+            const successModal = new bootstrap.Modal(document.getElementById('actionSuccessModal'));
+            successModal.show();
+        }
+
+        function toggleToast(msg) {
+            document.getElementById('toastMessage').innerText = msg;
+            const toastElement = document.getElementById('liveToast');
+            const toast = new bootstrap.Toast(toastElement);
+            toast.show();
+        }
+    </script>
+</body>
+</html>
